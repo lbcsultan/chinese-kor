@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #faf7f2;
+  --card: #ffffff;
+  --ink: #1c1917;
+  --ink-2: #57534e;
+  --ink-3: #a8a29e;
+  --line: #e7e2da;
+  --accent: #b42318;
+  --accent-soft: #fdecea;
+
+  /* 성조 색: 기본 팔레트 (1성 빨강, 2성 초록, 3성 파랑, 4성 보라, 경성 회색) */
+  --tone-1: #dc2626;
+  --tone-2: #16a34a;
+  --tone-3: #2563eb;
+  --tone-4: #9333ea;
+  --tone-0: #9ca3af;
+}
+
+/* 색약 친화 팔레트 (Okabe-Ito 계열) */
+[data-palette="colorblind"] {
+  --tone-1: #d55e00;
+  --tone-2: #0ea5e9;
+  --tone-3: #009e73;
+  --tone-4: #cc79a7;
+  --tone-0: #9ca3af;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171513;
+    --card: #211e1b;
+    --ink: #f5f1eb;
+    --ink-2: #c4bdb3;
+    --ink-3: #7a736b;
+    --line: #36312c;
+    --accent: #f87171;
+    --accent-soft: #3a1f1d;
+    --tone-1: #f87171;
+    --tone-2: #4ade80;
+    --tone-3: #60a5fa;
+    --tone-4: #c084fc;
+    --tone-0: #8b8580;
+  }
+  [data-palette="colorblind"] {
+    --tone-1: #f28e2b;
+    --tone-2: #56b4e9;
+    --tone-3: #2bc4a0;
+    --tone-4: #e19cc4;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-tone-1: var(--tone-1);
+  --color-tone-2: var(--tone-2);
+  --color-tone-3: var(--tone-3);
+  --color-tone-4: var(--tone-4);
+  --color-tone-0: var(--tone-0);
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* 간체자는 중국 대륙 글꼴로 */
+.hanzi,
+:lang(zh-CN) {
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+}
+/* 한국식 정자는 한국 글꼴로 */
+.hanja,
+:lang(ko) .hanja {
+  font-family: "Noto Serif KR", "Batang", "AppleMyungjo", "Noto Sans KR", serif;
+}
+
+.tone-1 { color: var(--tone-1); }
+.tone-2 { color: var(--tone-2); }
+.tone-3 { color: var(--tone-3); }
+.tone-4 { color: var(--tone-4); }
+.tone-0 { color: var(--tone-0); }
+.bg-tone-1 { background: var(--tone-1); }
+.bg-tone-2 { background: var(--tone-2); }
+.bg-tone-3 { background: var(--tone-3); }
+.bg-tone-4 { background: var(--tone-4); }
+.bg-tone-0 { background: var(--tone-0); }
+
+/* 성조 곡선: 재생에 맞춰 그리기 */
+@keyframes contour-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+.contour-draw {
+  stroke-dasharray: 100;
+  animation: contour-draw var(--d, 0.6s) ease-out both;
+}

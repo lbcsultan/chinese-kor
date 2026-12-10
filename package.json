@@ -1,0 +1,39 @@
+{
+  "name": "chinese-kor",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "data": "node scripts/build-data.ts",
+    "data:fetch": "node scripts/fetch-raw.ts",
+    "audio": "node scripts/build-audio.ts",
+    "test": "node --test \"lib/**/*.test.ts\"",
+    "sentences": "node scripts/build-sentences.ts",
+    "seg-dict": "node scripts/build-seg-dict.ts",
+    "ime-dict": "node scripts/build-ime-dict.ts"
+  },
+  "dependencies": {
+    "hanzi-writer": "^3.7.3",
+    "next": "16.5.0",
+    "pinyin-pro": "^3.29.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@msgpack/msgpack": "^3.1.3",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "ffmpeg-static": "^5.3.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "type": "module"
+}
