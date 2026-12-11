@@ -22,6 +22,8 @@ export interface Settings {
   typingSound: boolean;
   /** 문장 입력: 성조 없이 연습 (발음만 맞으면 넘어가고 정답 성조를 보여 줌) */
   typingNoTone: boolean;
+  /** 문장 입력: 한글 발음으로 칠지 병음으로 칠지 */
+  typingInput: "hangul" | "pinyin";
   /** 자유 입력: 성조 숫자 없이 고르면 성조까지 친 모양을 알려 주기 */
   freeToneHint: boolean;
 }
@@ -35,6 +37,7 @@ const DEFAULTS: Settings = {
   typingMode: "follow",
   typingSound: true,
   typingNoTone: false,
+  typingInput: "hangul",
   freeToneHint: false,
 };
 

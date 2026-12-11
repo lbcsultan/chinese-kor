@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { expectedAnswer, gradeTyping, type TypingTarget } from "./typing.ts";
+import { endsWithHangul, expectedAnswer, gradeTyping, type TypingTarget } from "./typing.ts";
 
 const nihao: TypingTarget = { chars: "你好", py: ["nǐ", "hǎo"] };
 const zhongguo: TypingTarget = { chars: "中国", py: ["zhōng", "guó"] };
@@ -19,6 +19,25 @@ describe("expectedAnswer", () => {
     assert.equal(expectedAnswer(renshi), "런4스5");
     assert.equal(expectedAnswer(zhongguo, "learner"), "쭝1꿔2");
     assert.equal(expectedAnswer(zhongguo, "standard"), "중1궈2");
+  });
+  it("병음+숫자 (ü는 v, 儿化는 붙여서)", () => {
+    assert.equal(expectedAnswer(nihao, "learner", "pinyin"), "ni3hao3");
+    assert.equal(expectedAnswer(renshi, "learner", "pinyin"), "ren4shi5");
+    assert.equal(expectedAnswer({ chars: "绿", py: ["lǜ"] }, "learner", "pinyin"), "lv4");
+    assert.equal(expectedAnswer({ chars: "哪儿", py: ["nǎ", "r"] }, "learner", "pinyin"), "nar3");
+    // 병음 예시는 그대로 쳐도 정답
+    assert.equal(kind(expectedAnswer(renshi, "learner", "pinyin"), renshi), "correct");
+    assert.equal(kind("lv4", { chars: "绿", py: ["lǜ"] }), "correct");
+  });
+});
+
+describe("endsWithHangul", () => {
+  it("끝이 한글이면 조합 중일 수 있음", () => {
+    assert.equal(endsWithHangul("더"), true);
+    assert.equal(endsWithHangul("니하ㅇ"), true);
+    assert.equal(endsWithHangul("더5"), false);
+    assert.equal(endsWithHangul("ni3"), false);
+    assert.equal(endsWithHangul(""), false);
   });
 });
 

@@ -119,12 +119,24 @@ function hangulFormsOf(s: Syllable): string[][] {
   return [...merged, ...split];
 }
 
-/** 정답을 입력 예시 모양으로 (예: "니3하오3", 경성은 5) */
-export function expectedAnswer(target: TypingTarget, style: HangulStyle = "learner"): string {
+/** 입력 방식: 한글 발음 또는 병음 */
+export type InputKind = "hangul" | "pinyin";
+
+/** 정답을 입력 예시 모양으로 (한글 "니3하오3", 병음 "ni3hao3", 경성은 5, ü는 v) */
+export function expectedAnswer(target: TypingTarget, style: HangulStyle = "learner", input: InputKind = "hangul"): string {
   return mergeErhua(target)
-    .syls.map((s) => syllableToHangul(s, style) + (s.tone === 0 ? 5 : s.tone))
+    .syls.map((s) => {
+      const body = input === "pinyin" ? s.plain.replace("ü", "v") + (s.erhua ? "r" : "") : syllableToHangul(s, style);
+      return body + (s.tone === 0 ? 5 : s.tone);
+    })
     .join("");
 }
+
+/** 채점 결과의 음절 하나를 입력 방식에 맞는 글자로 (설명 문구용) */
+export const syllableLabel = (s: SyllableResult, input: InputKind) => (input === "pinyin" ? s.plain : s.hangul);
+
+/** 한글 입력기가 아직 조합 중일 수 있는 입력인지 (끝 글자가 한글 음절·자모) */
+export const endsWithHangul = (value: string) => /[ᄀ-ᇿ㄰-㆏가-힣]$/.test(value);
 
 // ---------- 입력 읽기 ----------
 

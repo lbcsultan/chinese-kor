@@ -9,7 +9,7 @@ import { applySandhi, parseSyllable, type Tone } from "@/lib/pinyin";
 import { recordAnswer } from "@/lib/progress";
 import type { Sentence, SentenceToken } from "@/lib/sentences";
 import { hasRecording, loadAudioIndex, speak, speakSyllables } from "@/lib/speech";
-import { expectedAnswer, gradeTyping, type GradeResult, type TypingTarget } from "@/lib/typing";
+import { endsWithHangul, expectedAnswer, gradeTyping, syllableLabel, type GradeResult, type InputKind, type TypingTarget } from "@/lib/typing";
 import { recordSentence } from "@/lib/typing-progress";
 
 /** 사전 성조 (부호에서 읽음) */
@@ -55,14 +55,17 @@ interface Feedback {
 }
 
 /** 틀렸을 때 알려 줄 말. reveal: 정답 성조까지 알려 줄지 */
-function explain(r: GradeResult, reveal: boolean): string {
-  if (r.kind === "no-tone") return "음절마다 성조 숫자를 붙여 주세요. 예: 니3하오3 (경성은 5) · 위의 '성조 없이 연습'을 켜면 발음만 쳐도 돼요";
+function explain(r: GradeResult, reveal: boolean, input: InputKind): string {
+  if (r.kind === "no-tone") {
+    const ex = input === "pinyin" ? "ni3hao3" : "니3하오3";
+    return `음절마다 성조 숫자를 붙여 주세요. 예: ${ex} (경성은 5) · 위의 '성조 없이 연습'을 켜면 발음만 쳐도 돼요`;
+  }
   if (r.kind === "tone") {
     const wrong = r.syllables.filter((s) => s.verdict === "wrong-tone");
     return (
       "발음은 맞았어요. 성조가 달라요: " +
       wrong
-        .map((s) => `${s.hangul} ${s.typed === 0 ? "경성" : `${s.typed}성`}${reveal ? ` → ${TONE_NAME[s.tone]}` : ""}`)
+        .map((s) => `${syllableLabel(s, input)} ${s.typed === 0 ? "경성" : `${s.typed}성`}${reveal ? ` → ${TONE_NAME[s.tone]}` : ""}`)
         .join(", ")
     );
   }
@@ -117,16 +120,22 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
   const [toneless, setToneless] = useState<number[]>([]); // 성조 없이 넘어간 단어 (토큰 번호)
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingEnter = useRef(false);
+  /** 한글 입력기가 글자를 조합하는 중인지 */
+  const composing = useRef(false);
+  /** 이미 넘어간 단어 위치 (조합 끝과 입력 이벤트가 겹쳐 한 단어를 두 번 넘기지 않도록) */
+  const doneAt = useRef(-1);
   const playing = useRef(0);
 
   const mode: TypingMode = MODES.some((m) => m.id === settings.typingMode) ? settings.typingMode : "follow";
   const noTone = settings.typingNoTone;
   const style = settings.hangulStyle;
+  const inputKind: InputKind = settings.typingInput === "pinyin" ? "pinyin" : "hangul";
   const finished = pos >= order.length;
   const cur = finished ? -1 : order[pos];
   const target = cur >= 0 ? targets[cur]! : null;
-  // 발음 표시: 한글 발음 위주로. 사용자가 병음 단계를 골랐으면 그대로
-  const stage: PronStage = settings.stage === "auto" ? 1 : settings.stage;
+  // 발음 표시: 한글 발음 위주로. 사용자가 병음 단계를 골랐으면 그대로. 병음으로 칠 때는 병음이 꼭 보이게
+  const baseStage: PronStage = settings.stage === "auto" ? 1 : settings.stage;
+  const stage: PronStage = inputKind === "pinyin" && baseStage < 2 ? 2 : baseStage;
 
   const steps = HINT_STEPS[mode];
   const revealed = new Set(steps.slice(0, hintLevel));
@@ -165,6 +174,7 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
   }, [mode, cur]);
 
   const reset = () => {
+    doneAt.current = -1;
     setPos(0);
     setInput("");
     setTries(0);
@@ -182,12 +192,15 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
   };
 
   /** withoutTone: 성조 없이 연습에서 발음만 맞혀 넘어감 */
-  const complete = (r: GradeResult, withoutTone = false) => {
+  /** carry: 다음 단어 칸에 남길 글자 (조합이 끝날 때 다음 단어 첫 글자가 같이 들어온 경우) */
+  const complete = (r: GradeResult, withoutTone = false, carry = "") => {
+    if (doneAt.current === pos) return;
+    doneAt.current = pos;
     const t = tokens[cur];
     const ok = tries === 0 && hintLevel === 0;
     // 따라 치기는 발음을 보고 치므로 복습 기록에 넣지 않음. 성조 없이 넘어간 것도 성조를 알았는지 모르므로 넣지 않음
     if (mode !== "follow" && !withoutTone && lite?.wordMap.has(t.s)) recordAnswer(`w:${t.s}`, ok);
-    const answer = expectedAnswer(target!, style);
+    const answer = expectedAnswer(target!, style, inputKind);
     const note = withoutTone ? `성조까지: ${t.s} ${answer}` : noteOf(r, target!, answer);
     setFeedback(note ? { kind: "note", text: note } : null);
     if (withoutTone) setToneless([...toneless, cur]);
@@ -196,7 +209,7 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
     const nextFirst = [...firstTry, ok];
     setFirstTry(nextFirst);
     setPos(pos + 1);
-    setInput("");
+    setInput(carry);
     setTries(0);
     setHintLevel(0);
     if (pos + 1 >= order.length) {
@@ -207,16 +220,20 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
     }
   };
 
-  const check = (value: string, submitted: boolean) => {
-    if (!target) return;
-    const r = gradeTyping(value, target, style);
-    if (r.correct) {
-      complete(r);
-      return;
-    }
+  /** 넘어갈 수 있는 입력인지: 맞음, 또는 성조 없이 연습에서 발음만 맞음 */
+  const passOf = (r: GradeResult, submitted: boolean): { pass: boolean; withoutTone: boolean } => {
+    if (r.correct) return { pass: true, withoutTone: false };
     // 성조 없이 연습: 발음이 맞으면 넘어감. 성조를 쳤는데 틀린 것은 Enter를 눌렀을 때만 (끝 음절 숫자를 치는 중일 수 있어서)
-    if (noTone && (r.kind === "no-tone" || (submitted && r.kind === "tone"))) {
-      complete(r, true);
+    if (noTone && (r.kind === "no-tone" || (submitted && r.kind === "tone"))) return { pass: true, withoutTone: true };
+    return { pass: false, withoutTone: false };
+  };
+
+  const check = (value: string, submitted: boolean) => {
+    if (!target || doneAt.current === pos) return;
+    const r = gradeTyping(value, target, style);
+    const p = passOf(r, submitted);
+    if (p.pass) {
+      complete(r, p.withoutTone);
       return;
     }
     if (!submitted || r.kind === "empty") return;
@@ -229,13 +246,41 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
       setHintLevel(level);
     }
     const reveal = mode === "follow" || steps.slice(0, level).includes("answer");
-    setFeedback({ kind: "error", text: explain(r, reveal) });
+    setFeedback({ kind: "error", text: explain(r, reveal, inputKind) });
   };
 
-  const onChange = (v: string) => {
+  /**
+   * 맞으면 Enter 없이 바로 다음 단어로. 단, 한글 입력기가 끝 글자를 조합하는 중이면 기다린다:
+   * 조합 중에 칸을 비우면 입력기가 그 글자를 새 칸에 다시 넣어 이전 입력이 남는다
+   * (경성 단어 的 "더", 성조 없이 연습 "니하오"처럼 숫자 없이 맞는 경우). 조합이 끝나면 onCompositionEnd에서 채점.
+   */
+  const onChange = (v: string, isComposing = false) => {
     setInput(v);
     if (feedback?.kind === "error") setFeedback(null);
-    check(v, false); // 맞으면 Enter 없이 바로 다음 단어로
+    if ((isComposing || composing.current) && endsWithHangul(v)) return;
+    check(v, false);
+  };
+
+  /**
+   * 조합이 끝났을 때 채점. 다음 단어 첫 글자를 치면서 조합이 끝나면(니하오 + 니 → "니하오니")
+   * 끝 글자를 빼고 맞는지 보고, 맞으면 그 글자는 다음 단어 칸에 남긴다.
+   */
+  const checkComposed = (v: string, submitted: boolean) => {
+    if (!target || doneAt.current === pos) return;
+    const chars = [...v];
+    if (chars.length > 1 && endsWithHangul(v)) {
+      const head = chars.slice(0, -1).join("");
+      const whole = passOf(gradeTyping(v, target, style), submitted);
+      if (!whole.pass) {
+        const r = gradeTyping(head, target, style);
+        const p = passOf(r, false);
+        if (p.pass) {
+          complete(r, p.withoutTone, chars[chars.length - 1]);
+          return;
+        }
+      }
+    }
+    check(v, submitted);
   };
 
   const addTone = (d: number) => {
@@ -270,6 +315,29 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
               className={`rounded-full px-3 py-1 ${mode === m.id ? "bg-ink text-paper" : "text-ink-2"}`}
             >
               {m.label}
+            </button>
+          ))}
+        </div>
+        <div className="inline-flex items-center rounded-2xl border border-line bg-card p-1 text-sm" role="group" aria-label="입력 방식">
+          {(
+            [
+              ["hangul", "한글 입력"],
+              ["pinyin", "병음 입력"],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => {
+                if (k === inputKind) return;
+                update({ typingInput: k });
+                setInput("");
+                setFeedback(null);
+                inputRef.current?.focus();
+              }}
+              aria-pressed={inputKind === k}
+              className={`rounded-full px-3 py-1 ${inputKind === k ? "bg-ink text-paper" : "text-ink-2"}`}
+            >
+              {label}
             </button>
           ))}
         </div>
@@ -417,7 +485,10 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
               ref={inputRef}
               autoFocus
               value={input}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(e) => onChange(e.target.value, (e.nativeEvent as InputEvent).isComposing)}
+              onCompositionStart={() => {
+                composing.current = true;
+              }}
               onKeyDown={(e) => {
                 // 한글 조합 중 Enter: 조합이 끝난 뒤 채점 (크롬은 조합 중 Enter를 먼저 보냄)
                 if (e.key === "Enter" && e.nativeEvent.isComposing) {
@@ -426,13 +497,23 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
                 }
               }}
               onCompositionEnd={(e) => {
-                if (pendingEnter.current) {
-                  pendingEnter.current = false;
-                  const v = e.currentTarget.value;
-                  setTimeout(() => check(v, true), 0);
-                }
+                composing.current = false;
+                // 조합이 끝난 글자로 채점 (Enter였으면 제출로)
+                const submitted = pendingEnter.current;
+                pendingEnter.current = false;
+                const v = e.currentTarget.value;
+                setTimeout(() => checkComposed(v, submitted), 0);
               }}
-              placeholder={noTone ? "한글 발음 (예: 니하오, 성조 숫자는 안 쳐도 돼요)" : "한글+성조 숫자 (예: 니3하오3)"}
+              placeholder={
+                inputKind === "pinyin"
+                  ? noTone
+                    ? "병음 (예: nihao, 성조 숫자는 안 쳐도 돼요)"
+                    : "병음+성조 숫자 (예: ni3hao3)"
+                  : noTone
+                    ? "한글 발음 (예: 니하오, 성조 숫자는 안 쳐도 돼요)"
+                    : "한글+성조 숫자 (예: 니3하오3)"
+              }
+              lang={inputKind === "pinyin" ? "en" : "ko"}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="none"
@@ -451,8 +532,10 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
 
           {showAnswer && (
             <p className="text-sm text-ink-2">
-              정답: <b className="text-ink">{expectedAnswer(target, style)}</b>{" "}
-              <span className="text-ink-3">· 병음 {target.py.filter((p) => p !== "r").join(" ")}</span>
+              정답: <b className="text-ink">{expectedAnswer(target, style, inputKind)}</b>{" "}
+              <span className="text-ink-3">
+                {inputKind === "pinyin" ? `· 한글 ${expectedAnswer(target, style)}` : `· 병음 ${target.py.filter((p) => p !== "r").join(" ")}`}
+              </span>
             </p>
           )}
           {feedback && (
@@ -462,6 +545,9 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
           )}
           <p className="text-xs text-ink-3">
             {pos + 1} / {order.length} 단어 · 맞게 치면 바로 다음 단어로 넘어가요
+            {inputKind === "hangul" && (noTone || target.py.every((p) => tonesOf([p])[0] === 0)) && (
+              <> · 성조 숫자 없이 끝나면 스페이스나 Enter로</>
+            )}
           </p>
         </section>
       ) : (
@@ -489,7 +575,7 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
                           {t.s}
                         </span>
                         <Pron py={t.py!} tones={tonesOf(t.py!)} forceStage={2} size="sm" />
-                        <span className="text-xs text-ink-2">{expectedAnswer(targets[i]!, style)}</span>
+                        <span className="text-xs text-ink-2">{expectedAnswer(targets[i]!, style, inputKind)}</span>
                       </button>
                     </li>
                   );
