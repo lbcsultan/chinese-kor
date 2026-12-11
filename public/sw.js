@@ -11,7 +11,7 @@ const DATA = `data-${VERSION}`;
 const AUDIO = "audio-v1"; // 녹음은 앱을 고쳐도 그대로 쓸 수 있게 따로 둔다
 const KEEP = [PAGES, STATIC, DATA, AUDIO];
 
-const PRECACHE_PAGES = ["/", "/study", "/review", "/typing", "/typing/free", "/tones", "/chars", "/words", "/collections", "/guide", "/settings"];
+const PRECACHE_PAGES = ["/", "/study", "/review", "/typing", "/typing/free", "/reader", "/tones", "/chars", "/words", "/collections", "/guide", "/settings"];
 // ime.json: 자유 입력 사전 (gzip 약 460 KB). 여행 중처럼 인터넷이 안 될 때도 처음부터 쓰도록 미리 받는다
 const PRECACHE_DATA = ["/data/chars-lite.json", "/data/words-lite.json", "/data/audio.json", "/data/words-py.json", "/data/ime.json"];
 

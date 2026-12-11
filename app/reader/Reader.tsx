@@ -1,0 +1,240 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Pron } from "@/components/Pron";
+import { useSettings } from "@/components/settings";
+import type { ImeTuple } from "@/lib/ime";
+import { useLite } from "@/lib/lite";
+import { parseSyllable, type Tone } from "@/lib/pinyin";
+import { READER_EXAMPLES } from "@/lib/reader-examples";
+import { analyze, makeReaderDict, type ReaderChar, type ReaderDict, type ReaderToken, type ReaderWord } from "@/lib/reader";
+import { isHanzi } from "@/lib/sentences";
+import { speak } from "@/lib/speech";
+
+type PinyinFn = typeof import("pinyin-pro").pinyin;
+
+// ---------- 사전과 병음 엔진 (처음 열 때 한 번 받음, 서비스 워커가 저장해 둠) ----------
+
+let enginePromise: Promise<{ dict: ReaderDict; pinyin: PinyinFn }> | null = null;
+function loadEngine() {
+  enginePromise ??= Promise.all([
+    fetch("/data/ime.json").then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json() as Promise<ImeTuple[]>;
+    }),
+    import("pinyin-pro"),
+  ])
+    .then(([tuples, m]) => ({ dict: makeReaderDict(tuples), pinyin: m.pinyin }))
+    .catch((e) => {
+      enginePromise = null;
+      throw e;
+    });
+  return enginePromise;
+}
+
+function useEngine() {
+  const [engine, setEngine] = useState<{ dict: ReaderDict; pinyin: PinyinFn } | null>(null);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    loadEngine().then(
+      (e) => alive && setEngine(e),
+      () => alive && setError(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [attempt]);
+  return {
+    engine,
+    error,
+    retry: () => {
+      setError(false);
+      setAttempt((a) => a + 1);
+    },
+  };
+}
+
+const tonesOf = (py: string[]): Tone[] => py.map((p) => (p === "r" ? 0 : parseSyllable(p).tone));
+
+const THEMES = [...new Set(READER_EXAMPLES.map((ex) => ex.theme))];
+
+export function Reader() {
+  const { settings } = useSettings();
+  const lite = useLite();
+  const { engine, error, retry } = useEngine();
+  const [text, setText] = useState("");
+  const [theme, setTheme] = useState<string | null>(null);
+
+  const maps = useMemo(() => {
+    if (!lite) return null;
+    const words = new Map<string, ReaderWord>(lite.words.map((w) => [w.s, { py: w.py, ko: w.ko }]));
+    const chars = new Map<string, ReaderChar>(lite.chars.map((c) => [c.s, { hunEum: c.hun && c.eum ? `${c.hun} ${c.eum}` : undefined }]));
+    return { words, chars };
+  }, [lite]);
+
+  const tokens = useMemo<ReaderToken[] | null>(() => {
+    if (!engine || !maps || !text.trim()) return null;
+    const zh = text.trim();
+    const all = engine.pinyin(zh, { type: "all", toneSandhi: false }) as { pinyin: string; isZh: boolean; origin: string }[];
+    const py = all.filter((x) => x.isZh && isHanzi(x.origin)).map((x) => x.pinyin);
+    try {
+      return analyze(zh, py, engine.dict, maps.words, maps.chars);
+    } catch {
+      return null;
+    }
+  }, [engine, maps, text]);
+
+  const stage = settings.stage === "auto" ? 1 : settings.stage;
+  const wordTokens = tokens?.filter((t) => t.py) ?? [];
+  const hasHanzi = [...text].some(isHanzi);
+  const ready = !!engine && !!maps;
+
+  return (
+    <div className="space-y-4">
+      <section className="space-y-3 rounded-2xl border border-line bg-card p-5">
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={3}
+          lang="zh-CN"
+          placeholder="중국어 문장을 붙여 넣거나 쳐 보세요. 예: 我想去银行取钱。"
+          className="hanzi w-full resize-y rounded-xl border border-line bg-paper px-3 py-2 text-xl outline-none focus:border-ink-3"
+        />
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-ink-3">예문:</span>
+          {THEMES.map((th) => (
+            <button
+              key={th}
+              onClick={() => setTheme(theme === th ? null : th)}
+              aria-expanded={theme === th}
+              className={`rounded-full border px-3 py-1 ${theme === th ? "border-ink bg-ink text-paper" : "border-line hover:border-ink-3"}`}
+            >
+              {th}
+            </button>
+          ))}
+          <button
+            onClick={() => {
+              const others = READER_EXAMPLES.filter((ex) => ex.zh !== text.trim());
+              setText(others[Math.floor(Math.random() * others.length)].zh);
+              setTheme(null);
+            }}
+            className="rounded-full border border-line px-3 py-1 hover:border-ink-3"
+          >
+            🎲 아무거나
+          </button>
+          {text && (
+            <button onClick={() => setText("")} className="ml-auto rounded-full px-3 py-1 text-ink-2 hover:bg-line/60">
+              지우기
+            </button>
+          )}
+        </div>
+        {theme && (
+          <ul className="space-y-1.5">
+            {READER_EXAMPLES.filter((ex) => ex.theme === theme).map((ex) => (
+              <li key={ex.zh}>
+                <button
+                  onClick={() => {
+                    setText(ex.zh);
+                    setTheme(null);
+                  }}
+                  className={`hanzi w-full rounded-xl border px-3 py-2 text-left text-lg ${ex.zh === text.trim() ? "border-ink-3 bg-line/40" : "border-line hover:border-ink-3"}`}
+                  lang="zh-CN"
+                >
+                  {ex.zh}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {error && (
+        <p className="rounded-xl bg-accent-soft p-3 text-sm">
+          사전을 받지 못했어요. 인터넷 연결을 확인해 주세요.{" "}
+          <button onClick={retry} className="font-semibold underline">
+            다시 시도
+          </button>
+        </p>
+      )}
+      {!error && !ready && hasHanzi && <p className="text-sm text-ink-3">사전을 불러오는 중…</p>}
+      {ready && text.trim() && !hasHanzi && <p className="text-sm text-ink-3">한자가 들어간 문장을 넣어 주세요.</p>}
+
+      {tokens && wordTokens.length > 0 && (
+        <>
+          {/* 문장 전체: 단어마다 한자 + 발음 */}
+          <section className="space-y-4 rounded-2xl border border-line bg-card p-5">
+            <div className="flex flex-wrap items-end gap-x-1.5 gap-y-4" lang="zh-CN">
+              {tokens.map((t, i) =>
+                t.py ? (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => void speak(t.s, settings.speechRate)}
+                    title={t.ko ? `${t.ko} · 눌러서 듣기` : "눌러서 듣기"}
+                    className="flex flex-col items-center rounded-lg border-b-4 border-transparent px-1 pt-1 pb-1 hover:border-line"
+                  >
+                    <span className="hanzi text-2xl leading-tight sm:text-3xl">{t.s}</span>
+                    <span lang="ko">
+                      <Pron py={t.py} tones={tonesOf(t.py)} forceStage={stage} size="sm" />
+                    </span>
+                  </button>
+                ) : (
+                  <span key={i} className="hanzi self-start text-2xl text-ink-3 sm:text-3xl">
+                    {t.s}
+                  </span>
+                ),
+              )}
+            </div>
+            <button onClick={() => void speak(text.trim(), settings.speechRate)} className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-paper">
+              ▶ 문장 듣기
+            </button>
+          </section>
+
+          {/* 단어별 뜻 */}
+          <section className="rounded-2xl border border-line bg-card">
+            <h2 className="border-b border-line px-5 py-3 font-semibold">단어별 뜻</h2>
+            <ul className="divide-y divide-line">
+              {wordTokens.map((t, i) => (
+                <li key={i} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:gap-4">
+                  <span className="flex shrink-0 items-center gap-3 sm:w-56">
+                    <span className="hanzi text-2xl sm:w-24" lang="zh-CN">
+                      {t.s}
+                    </span>
+                    <span lang="ko">
+                      <Pron py={t.py!} tones={tonesOf(t.py!)} forceStage={stage === 3 ? 2 : stage} size="sm" />
+                    </span>
+                  </span>
+                  <span className="min-w-0 flex-1 break-keep">
+                    {t.ko ? (
+                      <span className={t.ko.startsWith("(영)") ? "text-ink-3" : ""}>{t.ko}</span>
+                    ) : t.parts ? (
+                      <span className="text-ink-2">
+                        {t.parts.map((p, k) => (
+                          <span key={k} className="mr-3 inline-block">
+                            <span className="hanzi" lang="zh-CN">
+                              {p.s}
+                            </span>{" "}
+                            {p.ko ?? "?"}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="text-ink-3">사전에 없음</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <p className="text-xs leading-relaxed text-ink-3">
+            병음은 문맥으로 자동으로 고른 것이라 여러 음이 있는 글자(行·还·得 등)는 틀릴 수 있어요. 단어 뜻은 HSK 단어 목록의 뜻이고, 목록에
+            없는 단어는 글자마다 훈음을 보여 줘요. 문장 전체 번역은 하지 않아요.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

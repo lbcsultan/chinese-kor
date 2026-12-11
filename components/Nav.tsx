@@ -31,6 +31,7 @@ export const GROUPS: Group[] = [
     items: [
       { href: "/typing", label: "문장 연습" },
       { href: "/typing/free", label: "자유 입력" },
+      { href: "/reader", label: "문장 풀이" },
     ],
   },
   {
