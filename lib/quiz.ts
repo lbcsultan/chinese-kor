@@ -1,5 +1,6 @@
-import { parseSyllable, syllableToHangul, type HangulStyle, type Tone } from "./pinyin";
-import type { CharLite, WordLite } from "./types";
+import { parseSyllable, syllableToHangul, type HangulStyle, type Tone } from "./pinyin.ts";
+import type { TypingTarget } from "./typing.ts";
+import type { CharLite, WordLite } from "./types.ts";
 
 export type QuestionKind =
   | "char-to-hun" // 간체 → 훈음
@@ -7,7 +8,13 @@ export type QuestionKind =
   | "char-to-pron" // 간체 → 중국어 발음
   | "hun-to-char" // 훈음 → 간체
   | "word-to-meaning" // 단어 → 뜻
-  | "meaning-to-word"; // 뜻 → 단어
+  | "meaning-to-word" // 뜻 → 단어
+  | "pinyin-to-char" // 중국어 발음 → 간체 (보기)
+  | "char-to-type" // 간체 → 발음을 직접 입력 (한글+성조 숫자 또는 병음)
+  | "word-to-type"; // 단어 → 발음을 직접 입력
+
+/** 보기를 고르지 않고 답을 직접 치는 문제 유형 */
+export const isTypingKind = (k: QuestionKind) => k === "char-to-type" || k === "word-to-type";
 
 export interface Choice {
   id: string;
@@ -23,11 +30,16 @@ export interface Question {
   key: string; // 진도 기록 키 ("c:学" / "w:学生")
   kind: QuestionKind;
   prompt: string;
-  promptKind: "hanzi" | "text";
+  promptKind: "hanzi" | "text" | "pron";
   promptSub?: string;
+  /** promptKind "pron": 문제로 보여 줄 발음 */
+  promptPy?: string[];
+  promptTones?: Tone[];
   choices: Choice[];
-  answer: string; // 정답 choice id
+  answer: string; // 정답 choice id (직접 입력 문제는 "")
   speakText: string;
+  /** 직접 입력 문제의 채점 대상 */
+  typing?: TypingTarget;
 }
 
 function shuffle<T>(arr: T[], rnd = Math.random): T[] {
@@ -97,6 +109,37 @@ export function charQuestion(c: CharLite, pool: CharLite[], kind: QuestionKind, 
       answer: c.s,
     };
   }
+  if (kind === "pinyin-to-char") {
+    // 발음(성조 포함)이 같은 글자는 보기에서 뺀다. 같은 소리에 다른 성조 2개 + 비슷한 빈도의 다른 소리로 채움
+    const soundOf = (x: CharLite) => hangulOf(x.py, style);
+    const plainOf = (x: CharLite) => parseSyllable(x.py).plain;
+    const sameAsAnswer = (x: CharLite) => x.tone === c.tone && (plainOf(x) === plainOf(c) || soundOf(x) === soundOf(c));
+    const ds: CharLite[] = [];
+    const seen = new Set([soundOf(c) + c.tone]);
+    const add = (x: CharLite) => {
+      const k = soundOf(x) + x.tone;
+      if (ds.length >= 3 || x === c || seen.has(k) || sameAsAnswer(x)) return;
+      seen.add(k);
+      ds.push(x);
+    };
+    shuffle(pool.filter((x) => plainOf(x) === plainOf(c) && x.tone !== c.tone && x.rank <= Math.max(2000, c.rank * 2)))
+      .slice(0, 2)
+      .forEach(add);
+    for (const x of nearby(pool, c, 12, () => true)) add(x);
+    if (ds.length < 3) return null;
+    return {
+      key, kind, prompt: c.py, promptKind: "pron", promptPy: [c.py], promptTones: [c.tone], promptSub: "이 발음의 간체자는?", speakText: c.s,
+      choices: shuffle([c, ...ds].map((x) => ({ id: x.s, label: x.s, hanzi: true }))),
+      answer: c.s,
+    };
+  }
+  if (kind === "char-to-type") {
+    return {
+      key, kind, prompt: c.s, promptKind: "hanzi", promptSub: "발음을 성조까지 쳐 보세요", speakText: c.s,
+      choices: [], answer: "",
+      typing: { chars: c.s, py: [c.py] },
+    };
+  }
   if (kind === "hun-to-char") {
     if (!c.hun) return null;
     const ds = nearby(pool, c, 3, (x) => x.hun !== c.hun);
@@ -111,6 +154,15 @@ export function charQuestion(c: CharLite, pool: CharLite[], kind: QuestionKind, 
 
 export function wordQuestion(w: WordLite, pool: WordLite[], kind: QuestionKind): Question | null {
   const key = `w:${w.s}`;
+  if (kind === "word-to-type") {
+    if (!w.py.length) return null;
+    const meaning = w.ko && !w.ko.startsWith("(영)") ? w.ko : "";
+    return {
+      key, kind, prompt: w.s, promptKind: "hanzi", promptSub: meaning ? `‘${meaning}’ · 발음을 성조까지 쳐 보세요` : "발음을 성조까지 쳐 보세요", speakText: w.s,
+      choices: [], answer: "",
+      typing: { chars: w.s, py: w.py, spoken: w.spoken },
+    };
+  }
   if (!w.ko) return null;
   const ds = nearby(pool, w, 3, (x) => !!x.ko && !x.ko.startsWith("(영)") && x.ko !== w.ko && [...x.s].length === [...w.s].length);
   if (ds.length < 3) return null;
@@ -131,9 +183,22 @@ export function wordQuestion(w: WordLite, pool: WordLite[], kind: QuestionKind):
   return null;
 }
 
+export interface QuizOptions {
+  /** 발음을 직접 치는 문제를 섞을지 */
+  typing?: boolean;
+}
+
 /** 한 글자에 대해 여러 유형 중 하나를 골라 문제 만들기 */
-export function randomCharQuestion(c: CharLite, pool: CharLite[], style: HangulStyle, exclude: QuestionKind[] = []): Question | null {
-  const kinds = shuffle<QuestionKind>(["char-to-hun", "char-to-pron", "char-to-hanja", "hun-to-char"]).filter((k) => !exclude.includes(k));
+export function randomCharQuestion(
+  c: CharLite,
+  pool: CharLite[],
+  style: HangulStyle,
+  exclude: QuestionKind[] = [],
+  opts: QuizOptions = {},
+): Question | null {
+  const all: QuestionKind[] = ["char-to-hun", "char-to-pron", "char-to-hanja", "hun-to-char", "pinyin-to-char"];
+  if (opts.typing) all.push("char-to-type");
+  const kinds = shuffle(all).filter((k) => !exclude.includes(k));
   for (const k of kinds) {
     const q = charQuestion(c, pool, k, style);
     if (q) return q;
@@ -141,8 +206,17 @@ export function randomCharQuestion(c: CharLite, pool: CharLite[], style: HangulS
   return null;
 }
 
-export function randomWordQuestion(w: WordLite, pool: WordLite[]): Question | null {
-  return wordQuestion(w, pool, Math.random() < 0.6 ? "word-to-meaning" : "meaning-to-word") ?? wordQuestion(w, pool, "word-to-meaning");
+export function randomWordQuestion(w: WordLite, pool: WordLite[], opts: QuizOptions = {}, exclude: QuestionKind[] = []): Question | null {
+  const r = Math.random();
+  const first: QuestionKind = opts.typing && r < 0.3 ? "word-to-type" : r < 0.65 ? "word-to-meaning" : "meaning-to-word";
+  const order: QuestionKind[] = [first, "word-to-meaning", "meaning-to-word"];
+  if (opts.typing) order.push("word-to-type");
+  for (const k of order) {
+    if (exclude.includes(k)) continue;
+    const q = wordQuestion(w, pool, k);
+    if (q) return q;
+  }
+  return null;
 }
 
 export { shuffle };

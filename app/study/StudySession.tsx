@@ -7,7 +7,7 @@ import { QuizRunner } from "@/components/QuizRunner";
 import { useSettings } from "@/components/settings";
 import { useLite, type LiteData } from "@/lib/lite";
 import { markSeen, useProgress, type ProgressData } from "@/lib/progress";
-import { randomCharQuestion, randomWordQuestion, shuffle, type Question } from "@/lib/quiz";
+import { randomCharQuestion, randomWordQuestion, shuffle, type Question, type QuizOptions } from "@/lib/quiz";
 import type { HangulStyle } from "@/lib/pinyin";
 
 type Mode = "chars" | "words";
@@ -23,7 +23,7 @@ function nextWords(data: LiteData, progress: ProgressData, n: number, level: num
     .slice(0, n);
 }
 
-export function buildQuestions(data: LiteData, keys: string[], style: HangulStyle, perItem = 2): Question[] {
+export function buildQuestions(data: LiteData, keys: string[], style: HangulStyle, perItem = 2, opts: QuizOptions = {}): Question[] {
   const qs: Question[] = [];
   for (const key of keys) {
     const [kind, id] = [key.slice(0, 1), key.slice(2)];
@@ -32,10 +32,10 @@ export function buildQuestions(data: LiteData, keys: string[], style: HangulStyl
       let q: Question | null = null;
       if (kind === "c") {
         const c = data.charMap.get(id);
-        if (c) q = randomCharQuestion(c, data.chars, style, used);
+        if (c) q = randomCharQuestion(c, data.chars, style, used, opts);
       } else {
         const w = data.wordMap.get(id);
-        if (w) q = randomWordQuestion(w, data.words);
+        if (w) q = randomWordQuestion(w, data.words, opts, used);
       }
       if (q && !qs.some((x) => x.key === q!.key && x.kind === q!.kind)) {
         qs.push(q);
@@ -77,7 +77,7 @@ export function StudySession() {
 
   const toQuiz = () => {
     markSeen(keys);
-    setQuestions(buildQuestions(data, keys, settings.hangulStyle));
+    setQuestions(buildQuestions(data, keys, settings.hangulStyle, 2, { typing: settings.quizTyping }));
     setPhase("quiz");
   };
 

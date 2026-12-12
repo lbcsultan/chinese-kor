@@ -106,6 +106,15 @@ export default function SettingsPage() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="font-bold">퀴즈</h2>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={settings.quizTyping} onChange={(e) => update({ quizTyping: e.target.checked })} />
+          발음을 직접 치는 문제 섞기 (한글+성조 숫자 쉐2, 병음 xue2·xué)
+        </label>
+        <p className="text-xs text-ink-3">끄면 보기를 고르는 문제만 나와요. 이미 만든 퀴즈에는 다음 퀴즈부터 적용돼요.</p>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="font-bold">앱으로 설치</h2>
         <InstallGuide />
       </section>

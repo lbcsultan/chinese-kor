@@ -58,7 +58,7 @@ export default function ReviewPage() {
         <button
           onClick={() => {
             setResult(null);
-            setQuestions(buildQuestions(data, due.slice(0, 20), settings.hangulStyle, 1));
+            setQuestions(buildQuestions(data, due.slice(0, 20), settings.hangulStyle, 1, { typing: settings.quizTyping }));
           }}
           className="w-full rounded-xl bg-accent py-4 text-lg font-bold text-white"
         >

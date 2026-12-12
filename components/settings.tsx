@@ -24,6 +24,8 @@ export interface Settings {
   typingNoTone: boolean;
   /** 문장 입력: 한글 발음으로 칠지 병음으로 칠지 */
   typingInput: "hangul" | "pinyin";
+  /** 퀴즈: 발음을 직접 치는 문제(성조 입력)를 섞기 */
+  quizTyping: boolean;
   /** 자유 입력: 성조 숫자 없이 고르면 성조까지 친 모양을 알려 주기 */
   freeToneHint: boolean;
 }
@@ -39,6 +41,7 @@ const DEFAULTS: Settings = {
   typingNoTone: false,
   typingInput: "hangul",
   freeToneHint: false,
+  quizTyping: true,
 };
 
 const KEY = "lc.settings.v1";
