@@ -6,7 +6,19 @@ import { useEffect, useSyncExternalStore } from "react";
 /** 배포(production)에서만 서비스 워커 등록. 개발 중에는 캐시가 헷갈리게 하므로 등록하지 않는다. */
 export function RegisterServiceWorker() {
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    if (!("serviceWorker" in navigator)) return;
+    if (process.env.NODE_ENV !== "production") {
+      // 같은 주소(localhost:3000)에서 배포 빌드를 돌렸을 때 등록된 서비스 워커가 남아 있으면
+      // 개발 중에도 옛 JS를 캐시에서 내주므로, 개발 모드에서는 지우고 캐시도 비운 뒤 새로 불러온다
+      void (async () => {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        if (regs.length === 0) return;
+        await Promise.all(regs.map((r) => r.unregister()));
+        if ("caches" in window) for (const k of await caches.keys()) await caches.delete(k);
+        location.reload();
+      })().catch(() => {});
+      return;
+    }
     navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
   }, []);
   return null;
