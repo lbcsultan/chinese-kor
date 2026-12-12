@@ -169,7 +169,7 @@ export function Reader() {
         <>
           {/* 문장 전체: 단어마다 한자 + 발음 */}
           <section className="space-y-4 rounded-2xl border border-line bg-card p-5">
-            <div className="flex flex-wrap items-end gap-x-1.5 gap-y-4" lang="zh-CN">
+            <div className="flex flex-wrap items-end gap-x-1.5 gap-y-11 pt-10" lang="zh-CN">
               {tokens.map((t, i) => {
                 if (!t.py)
                   return (
@@ -201,7 +201,7 @@ export function Reader() {
                       <span
                         lang="ko"
                         role="tooltip"
-                        className={`pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 w-max max-w-[min(18rem,80vw)] -translate-x-1/2 break-keep rounded-xl bg-ink px-3.5 py-2 text-center text-lg leading-snug font-semibold text-paper shadow-lg [.group:hover_&]:block ${tip === i ? "block" : "hidden"}`}
+                        className={`pointer-events-none absolute bottom-full left-1/2 z-20 mb-0.5 w-max max-w-[min(18rem,80vw)] -translate-x-1/2 break-keep rounded-lg bg-ink px-3 py-1 text-center text-lg leading-tight font-semibold text-paper shadow-lg [.group:hover_&]:block ${tip === i ? "block" : "hidden"}`}
                       >
                         {gloss}
                       </span>
