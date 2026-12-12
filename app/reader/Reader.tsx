@@ -58,7 +58,10 @@ function useEngine() {
 
 const tonesOf = (py: string[]): Tone[] => py.map((p) => (p === "r" ? 0 : parseSyllable(p).tone));
 
-const THEMES = [...new Set(READER_EXAMPLES.map((ex) => ex.theme))];
+// 툴팁에 보일 뜻: 단어 뜻, 없으면 글자별 훈음
+const glossOf = (t: ReaderToken) => t.ko ?? t.parts?.map((p) => `${p.s} ${p.ko ?? "?"}`).join(" · ");
+
+const THEMES =[...new Set(READER_EXAMPLES.map((ex) => ex.theme))];
 
 export function Reader() {
   const { settings } = useSettings();
@@ -66,6 +69,7 @@ export function Reader() {
   const { engine, error, retry } = useEngine();
   const [text, setText] = useState("");
   const [theme, setTheme] = useState<string | null>(null);
+  const [tip, setTip] = useState<number | null>(null);
 
   const maps = useMemo(() => {
     if (!lite) return null;
@@ -166,26 +170,43 @@ export function Reader() {
           {/* 문장 전체: 단어마다 한자 + 발음 */}
           <section className="space-y-4 rounded-2xl border border-line bg-card p-5">
             <div className="flex flex-wrap items-end gap-x-1.5 gap-y-4" lang="zh-CN">
-              {tokens.map((t, i) =>
-                t.py ? (
+              {tokens.map((t, i) => {
+                if (!t.py)
+                  return (
+                    <span key={i} className="hanzi self-start text-2xl text-ink-3 sm:text-3xl">
+                      {t.s}
+                    </span>
+                  );
+                const gloss = glossOf(t);
+                return (
                   <button
                     key={i}
                     type="button"
-                    onClick={() => void speak(t.s, settings.speechRate)}
-                    title={t.ko ? `${t.ko} · 눌러서 듣기` : "눌러서 듣기"}
-                    className="flex flex-col items-center rounded-lg border-b-4 border-transparent px-1 pt-1 pb-1 hover:border-line"
+                    onClick={() => {
+                      setTip(i);
+                      void speak(t.s, settings.speechRate);
+                    }}
+                    onMouseLeave={() => setTip(null)}
+                    onBlur={() => setTip(null)}
+                    aria-label={gloss ? `${t.s}: ${gloss}` : t.s}
+                    className="group relative flex flex-col items-center rounded-lg border-b-4 border-transparent px-1 pt-1 pb-1 hover:border-line"
                   >
                     <span className="hanzi text-2xl leading-tight sm:text-3xl">{t.s}</span>
                     <span lang="ko">
                       <Pron py={t.py} tones={tonesOf(t.py)} forceStage={stage} size="sm" />
                     </span>
+                    {gloss && (
+                      <span
+                        lang="ko"
+                        role="tooltip"
+                        className={`pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 w-max max-w-[min(18rem,80vw)] -translate-x-1/2 break-keep rounded-xl bg-ink px-3.5 py-2 text-center text-lg leading-snug font-semibold text-paper shadow-lg group-hover:block ${tip === i ? "block" : "hidden"}`}
+                      >
+                        {gloss}
+                      </span>
+                    )}
                   </button>
-                ) : (
-                  <span key={i} className="hanzi self-start text-2xl text-ink-3 sm:text-3xl">
-                    {t.s}
-                  </span>
-                ),
-              )}
+                );
+              })}
             </div>
             <button onClick={() => void speak(text.trim(), settings.speechRate)} className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-paper">
               ▶ 문장 듣기
