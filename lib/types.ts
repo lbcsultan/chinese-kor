@@ -64,8 +64,19 @@ export interface WordLite {
   spoken: Tone[];
   ko: string;
   sk: string | null;
+  /** HSK 급수 (7: 7~9급, 9: HSK 목록 밖) */
   lv: number;
   fr: number;
+  /** 지명·나라 이름이면 1 */
+  pl?: 1;
+}
+
+/** 지명·나라 묶음 (data/places.json) */
+export interface PlaceGroup {
+  id: string;
+  title: string;
+  desc: string;
+  items: { s: string; note: string }[];
 }
 
 export const SIMPLIFICATION_LABEL: Record<SimplificationType, string> = {

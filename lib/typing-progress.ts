@@ -15,7 +15,7 @@ export interface SentenceRecord {
   /** 가장 좋았던 비율 */
   best: number;
   last: number;
-  /** 끝까지 친 모드들 (follow, recall, compose, dictation) */
+  /** 끝까지 친 모드들 (follow, recall, compose) */
   modes?: string[];
 }
 

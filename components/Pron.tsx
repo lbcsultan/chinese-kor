@@ -86,7 +86,7 @@ export function Pron({ py, tones, autoStage = 1, size = "md", forceStage, classN
           ))}
         </span>
       )}
-      {stage === 3 && !reveal && <span className="text-[10px] text-ink-3">눌러서 한글</span>}
+      {stage === 3 && !reveal && <span className="text-xs text-ink-3">눌러서 한글</span>}
     </span>
   );
 }

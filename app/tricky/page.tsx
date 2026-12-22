@@ -12,32 +12,32 @@ return (
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="text-sm text-ink-2">{desc}</p>
     </div>
-    <ul className="grid gap-3 md:grid-cols-2">
+    <ul className="grid gap-1.5 md:grid-cols-2">
       {list.map((c) => {
         const ex = c.words.slice(0, 3).map(getWord).filter((w) => !!w);
         return (
-          <li key={c.s} className="rounded-2xl border border-line bg-card p-4">
+          <li key={c.s} className="rounded-xl border border-line bg-card px-3 py-2">
             <div className="flex items-start gap-4">
-              <Link href={`/chars/${c.s}`} className="hanzi text-6xl leading-none hover:text-accent" lang="zh-CN">
+              <Link href={`/chars/${c.s}`} className="hanzi text-7xl leading-none hover:text-accent" lang="zh-CN">
                 {c.s}
               </Link>
               <div className="min-w-0 flex-1 space-y-1">
-                <Pron py={[c.py[0]]} tones={[c.tones[0]]} forceStage={2} />
+                <Pron py={[c.py[0]]} tones={[c.tones[0]]} forceStage={2} size="lg" />
                 <ul className="flex flex-wrap gap-x-4 gap-y-1">
                   {c.hun.map((h) => (
                     <li key={h.t}>
-                      <span className="hanja text-2xl" lang="ko">{h.t}</span> <span className="text-sm">{h.hun} {h.eum}</span>
+                      <span className="hanja text-4xl" lang="ko">{h.t}</span> <span className="text-lg">{h.hun} {h.eum}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
-            {c.note && <p className="mt-2 text-sm text-ink-2">💡 {c.note}</p>}
+            {c.note && <p className="mt-1 break-keep leading-snug">💡 {c.note}</p>}
             {ex.length > 0 && (
-              <p className="mt-2 text-sm">
+              <p className="mt-1">
                 {ex.map((w) => (
                   <span key={w.s} className="mr-3 inline-block">
-                    <span className="hanzi" lang="zh-CN">{w.s}</span>{" "}
+                    <span className="hanzi text-xl" lang="zh-CN">{w.s}</span>{" "}
                     <span className="hanja text-ink-2" lang="ko">{w.t}</span>{" "}
                     <span className="text-ink-3">{w.ko}</span>
                   </span>
@@ -57,7 +57,7 @@ export default function TrickyPage() {
   const swapped = chars.filter((c) => c.st === "phonetic-swap" && c.tier <= 2);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold">정자로 짐작하기 어려운 간체자</h1>
         <p className="text-ink-2">

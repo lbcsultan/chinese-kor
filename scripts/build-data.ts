@@ -462,12 +462,4 @@ const wordsLite = words
   .map((w) => ({ s: w.s, t: w.t, py: w.py, spoken: w.spoken, ko: w.ko || shortEn(w.en), sk: w.sk, lv: w.lv, fr: w.fr }));
 fs.writeFileSync(path.join(PUB, "chars-lite.json"), JSON.stringify(charsLite));
 fs.writeFileSync(path.join(PUB, "words-lite.json"), JSON.stringify(wordsLite));
-// 가벼운 목록에 없는 단어의 발음 (녹음 없는 단어를 음절 녹음으로 읽을 때 사용): { 단어: "he2 jie3" } (실제 읽는 성조)
-const liteSet = new Set(wordsLite.map((w) => w.s));
-const extraPy: Record<string, string> = {};
-for (const w of words) {
-  if (liteSet.has(w.s)) continue;
-  extraPy[w.s] = w.py.map((p, i) => (p === "r" ? "r" : parseSyllable(p).plain.replace("ü", "v") + (w.spoken[i] ?? 0))).join(" ");
-}
-fs.writeFileSync(path.join(PUB, "words-py.json"), JSON.stringify(extraPy));
 console.log(`  public/data: 글자 ${charsLite.length}, 단어 ${wordsLite.length}`);

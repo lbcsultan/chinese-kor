@@ -41,10 +41,11 @@ export const GROUPS: Group[] = [
     href: "/guide",
     items: [
       { href: "/guide", label: "기초 가이드" },
-      { href: "/tricky", label: "헷갈리는 간체자" },
-      { href: "/collections", label: "한자 모음" },
       { href: "/chars", label: "글자 목록" },
       { href: "/words", label: "단어 목록" },
+      { href: "/places", label: "지명·나라" },
+      { href: "/tricky", label: "헷갈리는 간체자" },
+      { href: "/collections", label: "한자 모음" },
     ],
   },
 ];
@@ -65,7 +66,7 @@ function useDueCount() {
 function Badge({ n }: { n: number }) {
   if (!n) return null;
   return (
-    <span className="ml-1 inline-block min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] font-bold leading-5 text-white">
+    <span className="ml-1 inline-block min-w-5 rounded-full bg-accent px-1.5 text-center text-xs font-bold leading-5 text-white">
       {n > 99 ? "99+" : n}
     </span>
   );
@@ -75,10 +76,16 @@ export function Nav() {
   const path = usePathname();
   const group = groupOf(path);
   const due = useDueCount();
+  // 좁은 화면에서 지금 탭이 옆으로 가려지지 않게
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = tabs.current?.querySelector<HTMLElement>("[aria-current]");
+    if (el && tabs.current) tabs.current.scrollLeft = el.offsetLeft - (tabs.current.clientWidth - el.offsetWidth) / 2;
+  }, [path]);
 
   return (
     <header className="z-20 border-b md:sticky md:top-0 border-line bg-paper/90 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-2">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
         <Link href="/" className="mr-2 flex shrink-0 items-baseline gap-1.5 font-bold">
           <span className="hanzi text-xl text-accent" lang="zh-CN">
             中
@@ -114,11 +121,12 @@ export function Nav() {
 
       {group && group.items.length > 0 && (
         <div className="border-t border-line/60">
-          <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 py-1.5 text-sm [scrollbar-width:none]">
+          <nav ref={tabs} className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 py-1 text-sm [scrollbar-width:none]">
             {group.items.map((it) => (
               <Link
                 key={it.href}
                 href={it.href}
+                aria-current={activeItem(path, group.items) === it.href ? "page" : undefined}
                 className={`shrink-0 rounded-full px-3 py-1 ${activeItem(path, group.items) === it.href ? "bg-ink text-paper" : "text-ink-2 hover:bg-line/60"}`}
               >
                 {it.label}
@@ -206,7 +214,7 @@ export function BottomTabs() {
             <Link
               key={t.key}
               href={t.href}
-              className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] ${t.active ? "font-semibold text-accent" : "text-ink-2"}`}
+              className={`relative flex flex-col items-center gap-0.5 py-2 text-xs ${t.active ? "font-semibold text-accent" : "text-ink-2"}`}
             >
               {t.icon}
               {t.label}

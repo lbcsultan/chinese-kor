@@ -19,7 +19,6 @@ const MODE_SHORT = [
   ["follow", "따라"],
   ["recall", "보고"],
   ["compose", "조립"],
-  ["dictation", "받아"],
 ] as const;
 
 /** 난이도: 문장에서 가장 드문 글자가 빈도 몇 위 안인지 (글자 1구간 1,000자 / 2,000자 / 3,000자) */
@@ -49,8 +48,8 @@ export function SentenceList({ items }: { items: SentenceItem[] }) {
   const filtered = theme !== "전체" || level !== "all";
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-4">
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card px-3 py-2">
         <p className="text-sm text-ink-2">
           {items.length}문장 중 <b className="text-ink">{doneCount}</b>문장 완성
           {filtered && (
@@ -95,14 +94,14 @@ export function SentenceList({ items }: { items: SentenceItem[] }) {
         ))}
       </div>
 
-      <ul className="grid gap-2 md:grid-cols-2">
+      <ul className="grid gap-1.5 md:grid-cols-2">
         {shown.map((s) => {
           const rec = progress.done[s.id];
           return (
             <li key={s.id}>
               <Link
                 href={`/typing/${s.id}`}
-                className="block rounded-2xl border border-line bg-card p-4 hover:border-ink-3"
+                className="block h-full rounded-xl border border-line bg-card px-3 py-2 hover:border-ink-3"
               >
                 <div className="flex items-center gap-2 text-xs text-ink-3">
                   <span>{s.theme}</span>
@@ -120,10 +119,10 @@ export function SentenceList({ items }: { items: SentenceItem[] }) {
                     </span>
                   )}
                 </div>
-                <p className="hanzi mt-1 text-xl" lang="zh-CN">
+                <p className="hanzi text-2xl leading-snug" lang="zh-CN">
                   {s.zh}
                 </p>
-                <p className="text-sm text-ink-2">{s.ko}</p>
+                <p className="leading-snug">{s.ko}</p>
               </Link>
             </li>
           );

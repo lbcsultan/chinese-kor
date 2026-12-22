@@ -7,9 +7,8 @@ import { useSettings, type PronStage } from "@/components/settings";
 import { deleteSentence, notePicked, readDraft, saveDraft, saveSentence, textOf, useFreeStore, type SavedSentence } from "@/lib/free-sentences";
 import { buildImeDict, candidates, type ImeCandidate, type ImeDict, type ImeSegment, type ImeTuple } from "@/lib/ime";
 import { useLite } from "@/lib/lite";
-import { applySandhi, parseSyllable, type Tone } from "@/lib/pinyin";
+import { parseSyllable, type Tone } from "@/lib/pinyin";
 import { markSeen, useProgress } from "@/lib/progress";
-import { hasRecording, loadAudioIndex, speak, speakSyllables } from "@/lib/speech";
 import { expectedAnswer } from "@/lib/typing";
 
 // ---------- 사전 (앱을 처음 열 때 서비스 워커가 미리 받아 둠) ----------
@@ -63,36 +62,9 @@ function useIme(onSettled: () => void): { dict: ImeDict | null; error: boolean; 
   };
 }
 
-// ---------- 소리 ----------
+// ---------- 성조 ----------
 
 const tonesOf = (py: string[]): Tone[] => py.map((p) => parseSyllable(p).tone);
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** 단어마다 실제로 읽는 성조: 문장 부호 사이 덩어리 전체로 변조 계산 (你好 ní hǎo, 我很好 wó hén hǎo) */
-function spokenOf(segs: ImeSegment[]): Tone[][] {
-  const out: Tone[][] = segs.map(() => []);
-  let run: number[] = [];
-  const flush = () => {
-    const chars: string[] = [];
-    const tones: Tone[] = [];
-    for (const i of run) {
-      const s = segs[i] as Extract<ImeSegment, { kind: "word" }>;
-      chars.push(...[...s.text].slice(0, s.py.length)); // 儿化: 음절 수에 맞춤
-      tones.push(...tonesOf(s.py));
-    }
-    const spoken = applySandhi(chars, tones);
-    let k = 0;
-    for (const i of run) {
-      const n = (segs[i] as Extract<ImeSegment, { kind: "word" }>).py.length;
-      out[i] = spoken.slice(k, k + n);
-      k += n;
-    }
-    run = [];
-  };
-  segs.forEach((s, i) => (s.kind === "word" ? run.push(i) : flush()));
-  flush();
-  return out;
-}
 
 // ---------- 화면 ----------
 
@@ -124,7 +96,6 @@ export function FreeInput() {
   const inputRef = useRef<HTMLInputElement>(null);
   const pending = useRef<"select" | null>(null);
   const restored = useRef(false);
-  const playing = useRef(0);
 
   // 쓰던 문장 되살리기 (사전을 불러온 뒤 한 번), 그 뒤로는 바뀔 때마다 저장
   const { dict, error, retry } = useIme(() => {
@@ -271,31 +242,6 @@ export function FreeInput() {
     }
   };
 
-  // ----- 듣기 -----
-
-  const sayWord = async (s: ImeSegment, spoken: Tone[]): Promise<number> => {
-    if (s.kind !== "word") return 0;
-    await loadAudioIndex();
-    // 단어 녹음이 없거나, 문장 속에서 성조가 바뀌면(我很好 wó hén hǎo) 실제 성조로 음절 녹음을 이어 읽음
-    const changed = tonesOf(s.py).some((t, i) => t !== spoken[i]);
-    if ((changed || !hasRecording(s.text)) && (await speakSyllables(s.py, spoken, settings.speechRate))) return s.py.length * 0.7;
-    return speak(s.text, settings.speechRate);
-  };
-
-  const play = async (list: ImeSegment[]) => {
-    const my = ++playing.current;
-    const spoken = spokenOf(list);
-    for (const [i, s] of list.entries()) {
-      if (playing.current !== my) return;
-      if (s.kind === "punct") {
-        await sleep(250);
-        continue;
-      }
-      const d = await sayWord(s, spoken[i]);
-      await sleep(Math.max(300, d * 1000));
-    }
-  };
-
   // ----- 저장·복사·복습 -----
 
   const copy = async (t: string, what: string) => {
@@ -323,7 +269,6 @@ export function FreeInput() {
   const noMatch = !!dict && query.trim().length > 0 && list.length === 0;
   const unlearned = [...new Set([...text].filter((ch) => /\p{Script=Han}/u.test(ch) && !learned.has(ch)))];
   const editSeg = editing !== null ? segs[editing] : null;
-  const allSpoken = spokenOf(segs);
 
   return (
     <div className="space-y-4">
@@ -332,7 +277,7 @@ export function FreeInput() {
         성조 안내 <span className="text-xs text-ink-3">(성조 없이 쳤을 때 성조까지 보여 주기)</span>
       </label>
       {/* 쓴 문장 */}
-      <section className="space-y-4 rounded-2xl border border-line bg-card p-5">
+      <section className="space-y-4 rounded-2xl border border-line bg-card p-3 sm:p-4">
         {segs.length === 0 && !input ? (
           <p className="text-ink-3">
             아래 칸에 한글 발음을 치고 <b>스페이스</b>나 <b>Enter</b>로 고르세요. 예: <b className="text-ink">워3샹3취4베이3징1</b> →
@@ -356,12 +301,12 @@ export function FreeInput() {
                     setMore(false);
                     focus();
                   }}
-                  title={s.ko ? `${s.ko} · 눌러서 듣기·바꾸기` : "눌러서 듣기·바꾸기"}
+                  title={s.ko ? `${s.ko} · 눌러서 바꾸기` : "눌러서 바꾸기"}
                   className={`flex flex-col items-center rounded-lg border-b-4 px-1 pt-1 pb-1 ${
                     editing === i ? "border-accent bg-accent-soft" : "border-transparent hover:border-line"
                   }`}
                 >
-                  <span className="hanzi text-2xl leading-tight sm:text-3xl">
+                  <span className="hanzi text-3xl leading-tight sm:text-4xl">
                     {[...s.text].map((ch, k) => (
                       <span
                         key={k}
@@ -388,9 +333,6 @@ export function FreeInput() {
         {segs.length > 0 && (
           <>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <button onClick={() => void play(segs)} className="rounded-full bg-ink px-4 py-1.5 font-semibold text-paper">
-                ▶ 문장 듣기
-              </button>
               <button
                 onClick={() => {
                   saveSentence(segs);
@@ -447,13 +389,6 @@ export function FreeInput() {
               {editSeg.text}
             </b>
             {editSeg.ko && <span>{editSeg.ko}</span>}
-            <button
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => void sayWord(editSeg, allSpoken[editing!])}
-              className="rounded-full border border-line px-3 py-0.5"
-            >
-              ▶ 듣기
-            </button>
             <span className="text-ink-3">글자:</span>
             {[...editSeg.text].map((ch, k) => (
               <Link key={k} href={`/chars/${ch}`} className="hanzi underline" lang="zh-CN">
@@ -602,7 +537,7 @@ export function FreeInput() {
 
         {/* 휴대폰에서는 자판에 가려지고 입력 영역만 키우므로 넓은 화면에서만 */}
         <p className="hidden text-xs text-ink-3 sm:block">
-          스페이스·Enter: 고르기 · ←→: 후보 옮기기 · 빈 칸에서 ⌫: 마지막 단어 되돌리기 · 쓴 단어를 누르면 듣거나 다른 글자로 바꿀 수 있어요
+          스페이스·Enter: 고르기 · ←→: 후보 옮기기 · 빈 칸에서 ⌫: 마지막 단어 되돌리기 · 쓴 단어를 누르면 다른 글자로 바꿀 수 있어요
         </p>
       </section>
 
@@ -622,9 +557,6 @@ export function FreeInput() {
                   <span className="block truncate text-xs text-ink-3">{pinyinOf(it.segs)}</span>
                 </button>
                 <span className="flex items-center gap-1 text-sm">
-                  <button onClick={() => void play(it.segs)} className="rounded-full border border-line px-3 py-1" aria-label="듣기">
-                    ▶
-                  </button>
                   <button onClick={() => void copy(textOf(it.segs), "한자")} className="rounded-full border border-line px-3 py-1">
                     복사
                   </button>

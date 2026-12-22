@@ -4,8 +4,8 @@
   --paper: #faf7f2;
   --card: #ffffff;
   --ink: #1c1917;
-  --ink-2: #57534e;
-  --ink-3: #a8a29e;
+  --ink-2: #44403c;
+  --ink-3: #78716c;
   --line: #e7e2da;
   --accent: #b42318;
   --accent-soft: #fdecea;
@@ -15,7 +15,7 @@
   --tone-2: #16a34a;
   --tone-3: #2563eb;
   --tone-4: #9333ea;
-  --tone-0: #9ca3af;
+  --tone-0: #6b7280;
 }
 
 /* 색약 친화 팔레트 (Okabe-Ito 계열) */
@@ -24,7 +24,7 @@
   --tone-2: #0ea5e9;
   --tone-3: #009e73;
   --tone-4: #cc79a7;
-  --tone-0: #9ca3af;
+  --tone-0: #6b7280;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -33,7 +33,7 @@
     --card: #211e1b;
     --ink: #f5f1eb;
     --ink-2: #c4bdb3;
-    --ink-3: #7a736b;
+    --ink-3: #a39b91;
     --line: #36312c;
     --accent: #f87171;
     --accent-soft: #3a1f1d;
@@ -41,7 +41,7 @@
     --tone-2: #4ade80;
     --tone-3: #60a5fa;
     --tone-4: #c084fc;
-    --tone-0: #8b8580;
+    --tone-0: #a8a29e;
   }
   [data-palette="colorblind"] {
     --tone-1: #f28e2b;
@@ -65,6 +65,15 @@
   --color-tone-3: var(--tone-3);
   --color-tone-4: var(--tone-4);
   --color-tone-0: var(--tone-0);
+  /* 작은 글씨를 한 단계씩 키움: 눈이 편하도록 앱 전체에서 14px 아래로는 쓰지 않는다 */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.4rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.7rem;
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
 }
 
@@ -72,6 +81,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
 }
 
 /* 간체자는 중국 대륙 글꼴로 */

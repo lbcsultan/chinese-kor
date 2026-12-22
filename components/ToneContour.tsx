@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { Tone } from "@/lib/pinyin";
 import { syllableToHangul, withToneMark } from "@/lib/pinyin";
-import { loadAudioIndex, playSyllable, syllableHasRecording } from "@/lib/speech";
+import { playSyllable, syllableHasRecording, useAudioReady } from "@/lib/speech";
 import { useSettings } from "./settings";
 
 /**
@@ -60,28 +60,18 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** 같은 음절을 1~4성으로 바꿔 가며 들어 보는 상자 (mā má mǎ mà) */
 export function ToneCompare({ pinyin, highlight, title = "같은 소리, 성조만 바꿔 듣기" }: { pinyin: string; highlight?: Tone; title?: string }) {
   const { settings } = useSettings();
-  const [ready, setReady] = useState(false);
-  const [slow, setSlow] = useState(false);
+  const ready = useAudioReady();
   const [playing, setPlaying] = useState<{ tone: Tone; key: number; d: number } | null>(null);
   const run = useRef(0);
-
-  useEffect(() => {
-    let alive = true;
-    loadAudioIndex().then(() => alive && setReady(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   const plain = pinyin.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ü|u:|v/g, "ü").toLowerCase();
   const base = plain.normalize("NFC");
   if (!ready) return null;
   const tones = ([1, 2, 3, 4] as const).filter((t) => syllableHasRecording(base, t));
   if (tones.length < 2) return null;
-  const rate = slow ? 0.6 : 1;
 
   const play = async (t: Tone) => {
-    const d = await playSyllable(base, t, rate);
+    const d = await playSyllable(base, t);
     if (d !== null) setPlaying({ tone: t, key: Date.now(), d });
     return d ?? 0;
   };
@@ -101,10 +91,6 @@ export function ToneCompare({ pinyin, highlight, title = "같은 소리, 성조�
         <button onClick={playAll} className="ml-auto rounded-full border border-line bg-card px-2.5 py-1 hover:border-ink-3">
           ▶ 1→4성 차례로
         </button>
-        <label className="flex items-center gap-1">
-          <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} />
-          천천히
-        </label>
       </div>
       <div className="grid grid-cols-4 gap-2">
         {tones.map((t) => (
@@ -121,7 +107,7 @@ export function ToneCompare({ pinyin, highlight, title = "같은 소리, 성조�
             <ToneContour tone={t} playKey={playing?.tone === t ? playing.key : 0} duration={playing?.d} />
             <span className={`tone-${t} text-lg font-bold`}>{syllableToHangul(withToneMark(base, t), settings.hangulStyle)}</span>
             <span className={`tone-${t} text-sm`}>{withToneMark(base, t)}</span>
-            <span className="text-[10px] text-ink-3">{t}성</span>
+            <span className="text-xs text-ink-3">{t}성</span>
           </button>
         ))}
       </div>

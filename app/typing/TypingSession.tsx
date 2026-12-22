@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pron, TONE_NAME } from "@/components/Pron";
 import { useSettings, type PronStage } from "@/components/settings";
 import { useLite } from "@/lib/lite";
 import { applySandhi, parseSyllable, type Tone } from "@/lib/pinyin";
 import { recordAnswer } from "@/lib/progress";
 import type { Sentence, SentenceToken } from "@/lib/sentences";
-import { hasRecording, loadAudioIndex, speak, speakSyllables } from "@/lib/speech";
 import { endsWithHangul, expectedAnswer, gradeTyping, syllableLabel, type GradeResult, type InputKind, type TypingTarget } from "@/lib/typing";
 import { recordSentence } from "@/lib/typing-progress";
 
@@ -83,26 +82,22 @@ function noteOf(r: GradeResult, t: TypingTarget, answer: string): string | null 
   return null;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-export type TypingMode = "follow" | "recall" | "compose" | "dictation";
+export type TypingMode = "follow" | "recall" | "compose";
 
 export const MODES: { id: TypingMode; label: string; desc: string }[] = [
   { id: "follow", label: "따라 치기", desc: "한자와 발음을 보며 쳐요" },
   { id: "recall", label: "보고 치기", desc: "한자만 보고 발음을 떠올려요" },
   { id: "compose", label: "조립하기", desc: "한국어 뜻만 보고 중국어 문장을 만들어요" },
-  { id: "dictation", label: "받아쓰기", desc: "소리만 듣고 쳐요" },
 ];
 
 /** 힌트 단계: 모드마다 무엇을 차례로 보여 줄지 */
-type HintStep = "meaning" | "hanzi" | "answer";
+type HintStep = "hanzi" | "answer";
 const HINT_STEPS: Record<TypingMode, HintStep[]> = {
   follow: ["answer"],
   recall: ["answer"],
   compose: ["hanzi", "answer"],
-  dictation: ["meaning", "hanzi", "answer"],
 };
-const HINT_LABEL: Record<HintStep, string> = { meaning: "뜻 보기", hanzi: "한자 보기", answer: "발음 보기" };
+const HINT_LABEL: Record<HintStep, string> = { hanzi: "한자 보기", answer: "발음 보기" };
 
 export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId: string | null }) {
   const { settings, update } = useSettings();
@@ -124,7 +119,6 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
   const composing = useRef(false);
   /** 이미 넘어간 단어 위치 (조합 끝과 입력 이벤트가 겹쳐 한 단어를 두 번 넘기지 않도록) */
   const doneAt = useRef(-1);
-  const playing = useRef(0);
 
   const mode: TypingMode = MODES.some((m) => m.id === settings.typingMode) ? settings.typingMode : "follow";
   const noTone = settings.typingNoTone;
@@ -142,7 +136,6 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
   const showAnswer = revealed.has("answer");
   // 지금 단어에서 보이는 것
   const curHanzi = mode === "follow" || mode === "recall" || revealed.has("hanzi") || showAnswer;
-  const curMeaning = mode !== "dictation" || revealed.size > 0;
   const curPron = mode === "follow" || showAnswer;
 
   // 지금 칠 단어가 화면에 보이도록 (긴 문장, 휴대폰)
@@ -150,28 +143,6 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
     if (cur < 0 || pos === 0) return;
     document.querySelector(`[data-tok="${cur}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [cur, pos]);
-
-  /**
-   * 문장 속 단어 읽기. 단어 녹음이나 단어 목록 발음이 없으면 (你好 등)
-   * 문장에서 계산한 실제 성조(ní hǎo)로 음절 녹음을 이어 읽는다.
-   */
-  const say = async (i: number): Promise<number> => {
-    const t = tokens[i];
-    const tg = targets[i];
-    await loadAudioIndex();
-    if (tg && !hasRecording(t.s) && !lite?.wordMap.has(t.s)) {
-      const spoken = tg.spoken ?? tonesOf(tg.py);
-      if (await speakSyllables(tg.py, spoken, settings.speechRate)) return tg.py.length * 0.7;
-    }
-    return speak(t.s, settings.speechRate);
-  };
-
-  // 받아쓰기: 새 단어가 되면 읽어 줌 (첫 단어는 브라우저가 막을 수 있어 "듣기" 버튼도 둠)
-  const sayCurrent = useEffectEvent(() => void say(cur));
-  useEffect(() => {
-    if (mode !== "dictation" || cur < 0) return;
-    sayCurrent();
-  }, [mode, cur]);
 
   const reset = () => {
     doneAt.current = -1;
@@ -204,8 +175,6 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
     const note = withoutTone ? `성조까지: ${t.s} ${answer}` : noteOf(r, target!, answer);
     setFeedback(note ? { kind: "note", text: note } : null);
     if (withoutTone) setToneless([...toneless, cur]);
-    // 받아쓰기는 다음 단어를 읽어 주므로 맞힌 단어 소리는 생략
-    if (settings.typingSound && mode !== "dictation") void say(cur);
     const nextFirst = [...firstTry, ok];
     setFirstTry(nextFirst);
     setPos(pos + 1);
@@ -288,21 +257,7 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
     inputRef.current?.focus();
   };
 
-  const playSentence = async () => {
-    const my = ++playing.current;
-    for (const [i, t] of tokens.entries()) {
-      if (!t.py) {
-        await sleep(250);
-        continue;
-      }
-      if (playing.current !== my) return;
-      const d = await say(i);
-      await sleep(Math.max(300, d * 1000));
-    }
-  };
-
   const missed = order.filter((_, k) => k < firstTry.length && !firstTry[k]);
-  const showKo = mode !== "dictation" || finished;
 
   return (
     <div className="space-y-4">
@@ -341,10 +296,6 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-1.5 text-sm text-ink-2">
-          <input type="checkbox" checked={settings.typingSound} onChange={(e) => update({ typingSound: e.target.checked })} />
-          맞히면 소리
-        </label>
         <label className="flex items-center gap-1.5 text-sm text-ink-2" title="발음만 맞으면 다음 단어로 넘어가고, 정답 성조를 보여 줘요">
           <input type="checkbox" checked={noTone} onChange={(e) => update({ typingNoTone: e.target.checked })} />
           성조 없이 연습
@@ -352,20 +303,11 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
         <span className="ml-auto text-xs text-ink-3">{MODES.find((m) => m.id === mode)!.desc}</span>
       </div>
 
-      <section className="rounded-2xl border border-line bg-card p-5">
+      <section className="rounded-2xl border border-line bg-card p-3 sm:p-4">
         <p className="text-xs text-ink-3">{sentence.title}</p>
-        {showKo ? (
-          <p className="mt-1 text-lg">{sentence.ko}</p>
-        ) : (
-          <div className="mt-1 flex items-center gap-2">
-            <button onClick={() => void playSentence()} className="rounded-full border border-line px-3 py-1 text-sm">
-              ▶ 문장 전체 듣기
-            </button>
-            <span className="text-sm text-ink-3">한국어 뜻은 다 치고 나면 보여요</span>
-          </div>
-        )}
+        <p className="mt-1 text-xl">{sentence.ko}</p>
 
-        <div className="mt-5 flex flex-wrap items-end gap-x-2 gap-y-5" lang="zh-CN">
+        <div className="mt-3 flex flex-wrap items-end gap-x-1.5 gap-y-3" lang="zh-CN">
           {tokens.map((t, i) => {
             if (!t.py) {
               return (
@@ -382,11 +324,7 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
               <button
                 key={i}
                 type="button"
-                onClick={() =>
-                  state === "done" || (state === "current" && mode === "dictation")
-                    ? void say(i)
-                    : inputRef.current?.focus()
-                }
+                onClick={() => inputRef.current?.focus()}
                 className={`flex flex-col items-center rounded-lg border-b-4 px-1.5 pt-1 pb-1.5 ${
                   state === "current"
                     ? "border-accent bg-accent-soft"
@@ -396,14 +334,14 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
                         : "border-tone-1/50"
                       : "border-line"
                 }`}
-                aria-label={state === "done" ? `${t.s} 듣기` : hanziVisible ? t.s : `${[...t.s].length}글자 단어`}
+                aria-label={hanziVisible ? t.s : `${[...t.s].length}글자 단어`}
                 data-tok={i}
               >
-                <span className={`hanzi text-2xl leading-tight sm:text-3xl ${state === "todo" ? "text-ink-2" : ""}`}>
+                <span className={`hanzi text-3xl leading-tight sm:text-4xl ${state === "todo" ? "text-ink-2" : ""}`}>
                   {hanziVisible ? t.s : <span className="text-ink-3/60">{"□".repeat([...t.s].length)}</span>}
                 </span>
                 <span className={`min-h-5 ${showPron ? "" : "invisible"}`} lang="ko">
-                  <Pron py={t.py} tones={tonesOf(t.py)} forceStage={state === "done" && stage > 2 ? 2 : stage} size="sm" />
+                  <Pron py={t.py} tones={tonesOf(t.py)} forceStage={state === "done" && stage > 2 ? 2 : stage} />
                 </span>
               </button>
             );
@@ -415,23 +353,13 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
       {!finished && target ? (
         <section className="sticky bottom-2 z-10 space-y-2 rounded-2xl border border-line bg-card p-3 shadow-lg sm:static sm:space-y-3 sm:p-5 sm:shadow-none">
           <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-2">
-            {mode === "dictation" && (
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => void say(cur)}
-                className="rounded-full bg-ink px-3 py-1 text-paper"
-              >
-                ▶ 듣기
-              </button>
-            )}
             {curHanzi && (
               <span className="hanzi text-2xl text-ink" lang="zh-CN">
                 {tokens[cur].s}
               </span>
             )}
-            {curMeaning && tokens[cur].ko && <span>뜻: {tokens[cur].ko}</span>}
-            {curMeaning && !tokens[cur].ko && !curHanzi && <span className="text-ink-3">(뜻 없음: 한자 보기를 눌러 보세요)</span>}
+            {tokens[cur].ko && <span>뜻: {tokens[cur].ko}</span>}
+            {!tokens[cur].ko && !curHanzi && <span className="text-ink-3">(뜻 없음: 한자 보기를 눌러 보세요)</span>}
             <span className="text-ink-3">({target.py.filter((p) => p !== "r").length}음절)</span>
           </p>
 
@@ -560,23 +488,20 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
           {toneless.length > 0 && (
             <div className="space-y-2">
               <p className="text-sm font-semibold">
-                성조 없이 넘어간 단어 <span className="font-normal text-ink-3">· 성조를 확인해 보세요 (눌러서 듣기)</span>
+                성조 없이 넘어간 단어 <span className="font-normal text-ink-3">· 성조를 확인해 보세요</span>
               </p>
               <ul className="flex flex-wrap gap-2">
                 {toneless.map((i) => {
                   const t = tokens[i];
                   return (
                     <li key={i}>
-                      <button
-                        onClick={() => void say(i)}
-                        className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-1.5"
-                      >
+                      <span className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-1.5">
                         <span className="hanzi text-xl" lang="zh-CN">
                           {t.s}
                         </span>
                         <Pron py={t.py!} tones={tonesOf(t.py!)} forceStage={2} size="sm" />
                         <span className="text-xs text-ink-2">{expectedAnswer(targets[i]!, style, inputKind)}</span>
-                      </button>
+                      </span>
                     </li>
                   );
                 })}
@@ -595,16 +520,13 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
                   const t = tokens[i];
                   return (
                   <li key={i}>
-                    <button
-                      onClick={() => void say(i)}
-                      className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-1.5"
-                    >
+                    <span className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-1.5">
                       <span className="hanzi text-xl" lang="zh-CN">
                         {t.s}
                       </span>
                       <Pron py={t.py!} tones={tonesOf(t.py!)} forceStage={2} size="sm" />
                       {t.ko && <span className="text-xs text-ink-2">{t.ko}</span>}
-                    </button>
+                    </span>
                   </li>
                   );
                 })}
@@ -612,13 +534,10 @@ export function TypingSession({ sentence, nextId }: { sentence: Sentence; nextId
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => void playSentence()} className="rounded-full border border-line bg-card px-4 py-2 text-sm">
-              ▶ 문장 듣기
-            </button>
             <button onClick={reset} className="rounded-full border border-line bg-card px-4 py-2 text-sm">
               다시 하기
             </button>
-            {mode !== "dictation" && (
+            {MODES[MODES.findIndex((m) => m.id === mode) + 1] && (
               <button
                 onClick={() => changeMode(MODES[MODES.findIndex((m) => m.id === mode) + 1].id)}
                 className="rounded-full border border-line bg-card px-4 py-2 text-sm"

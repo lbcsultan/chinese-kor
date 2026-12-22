@@ -15,32 +15,32 @@ export function CharTile({ s, note, ex, showKw = false }: { s: string; note?: st
   const meaning = zhMeaning(s);
   const h = c?.hun[0];
   return (
-    <li className="flex gap-3 rounded-2xl border border-line bg-card p-3">
+    <li className="flex gap-3 rounded-xl border border-line bg-card px-3 py-2">
       <div className="flex w-16 shrink-0 flex-col items-center gap-1">
         {c ? (
-          <Link href={`/chars/${s}`} className="hanzi text-5xl leading-none hover:text-accent" lang="zh-CN">
+          <Link href={`/chars/${s}`} className="hanzi text-6xl leading-none hover:text-accent" lang="zh-CN">
             {s}
           </Link>
         ) : (
-          <span className="hanzi text-5xl leading-none" lang="zh-CN">
+          <span className="hanzi text-6xl leading-none" lang="zh-CN">
             {s}
           </span>
         )}
         <SpeakButton text={s} />
       </div>
-      <div className="min-w-0 flex-1 space-y-1 text-sm">
-        {c && <Pron py={[c.py[0]]} tones={[c.tones[0]]} forceStage={2} />}
-        {note && <p className="font-semibold">{note}</p>}
-        {!note && meaning && <p className="font-semibold">{meaning}</p>}
+      <div className="min-w-0 flex-1 leading-snug">
+        {c && <Pron py={[c.py[0]]} tones={[c.tones[0]]} forceStage={2} size="lg" className="!items-start" />}
+        {note && <p className="break-keep text-lg font-semibold leading-snug">{note}</p>}
+        {!note && meaning && <p className="break-keep text-lg font-semibold leading-snug">{meaning}</p>}
         {ex && (
           <p className="text-ink-2">
             <span className="hanzi" lang="zh-CN">{ex}</span>
           </p>
         )}
         {h && (
-          <p className="text-xs text-ink-3">
-            한국 한자 <span className="hanja" lang="ko">{h.t}</span> {h.hun} {h.eum}
-            {showKw && c && <> · 한국 한자어 {c.kw}개</>}
+          <p className="text-ink-2">
+            <span className="hanja text-xl" lang="ko">{h.t}</span> {h.hun} {h.eum}
+            {showKw && c && <span className="text-sm"> · 한자어 {c.kw}개</span>}
           </p>
         )}
       </div>

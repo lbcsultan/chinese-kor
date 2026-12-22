@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "data": "node scripts/build-data.ts",
+    "data": "node scripts/build-data.ts && node scripts/build-extra.ts",
     "data:fetch": "node scripts/fetch-raw.ts",
     "audio": "node scripts/build-audio.ts",
     "test": "node --test \"lib/**/*.test.ts\"",
@@ -16,7 +16,6 @@
     "ime-dict": "node scripts/build-ime-dict.ts"
   },
   "dependencies": {
-    "hanzi-writer": "^3.7.3",
     "next": "16.5.0",
     "pinyin-pro": "^3.29.5",
     "react": "19.3.1",

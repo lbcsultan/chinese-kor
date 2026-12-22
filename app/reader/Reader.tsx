@@ -9,7 +9,6 @@ import { parseSyllable, type Tone } from "@/lib/pinyin";
 import { READER_EXAMPLES } from "@/lib/reader-examples";
 import { analyze, makeReaderDict, type ReaderChar, type ReaderDict, type ReaderToken, type ReaderWord } from "@/lib/reader";
 import { isHanzi } from "@/lib/sentences";
-import { speak } from "@/lib/speech";
 
 type PinyinFn = typeof import("pinyin-pro").pinyin;
 
@@ -97,7 +96,7 @@ export function Reader() {
 
   return (
     <div className="space-y-4">
-      <section className="space-y-3 rounded-2xl border border-line bg-card p-5">
+      <section className="space-y-3 rounded-2xl border border-line bg-card p-3 sm:p-4">
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -168,7 +167,7 @@ export function Reader() {
       {tokens && wordTokens.length > 0 && (
         <>
           {/* 문장 전체: 단어마다 한자 + 발음 */}
-          <section className="space-y-4 rounded-2xl border border-line bg-card p-5">
+          <section className="space-y-4 rounded-2xl border border-line bg-card p-3 sm:p-4">
             <div className="flex flex-wrap items-end gap-x-1.5 gap-y-11 pt-10" lang="zh-CN">
               {tokens.map((t, i) => {
                 if (!t.py)
@@ -182,10 +181,7 @@ export function Reader() {
                   <button
                     key={i}
                     type="button"
-                    onClick={() => {
-                      setTip(i);
-                      void speak(t.s, settings.speechRate);
-                    }}
+                    onClick={() => setTip(i)}
                     onMouseEnter={() => setTip(i)}
                     onFocus={() => setTip(i)}
                     onMouseLeave={() => setTip(null)}
@@ -193,9 +189,9 @@ export function Reader() {
                     aria-label={gloss ? `${t.s}: ${gloss}` : t.s}
                     className="group relative flex flex-col items-center rounded-lg border-b-4 border-transparent px-1 pt-1 pb-1 hover:border-line"
                   >
-                    <span className="hanzi text-2xl leading-tight sm:text-3xl">{t.s}</span>
+                    <span className="hanzi text-3xl leading-tight sm:text-4xl">{t.s}</span>
                     <span lang="ko">
-                      <Pron py={t.py} tones={tonesOf(t.py)} forceStage={stage} size="sm" />
+                      <Pron py={t.py} tones={tonesOf(t.py)} forceStage={stage} />
                     </span>
                     {gloss && (
                       <span
@@ -210,9 +206,6 @@ export function Reader() {
                 );
               })}
             </div>
-            <button onClick={() => void speak(text.trim(), settings.speechRate)} className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-paper">
-              ▶ 문장 듣기
-            </button>
           </section>
 
           {/* 단어별 뜻 */}
@@ -220,13 +213,13 @@ export function Reader() {
             <h2 className="border-b border-line px-5 py-3 font-semibold">단어별 뜻</h2>
             <ul className="divide-y divide-line">
               {wordTokens.map((t, i) => (
-                <li key={i} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:gap-4">
-                  <span className="flex shrink-0 items-center gap-3 sm:w-56">
-                    <span className="hanzi text-2xl sm:w-24" lang="zh-CN">
+                <li key={i} className="flex flex-col px-4 py-2 text-lg sm:flex-row sm:items-center sm:gap-4">
+                  <span className="flex shrink-0 items-center gap-3 sm:w-72">
+                    <span className="hanzi text-3xl sm:w-32" lang="zh-CN">
                       {t.s}
                     </span>
                     <span lang="ko">
-                      <Pron py={t.py!} tones={tonesOf(t.py!)} forceStage={stage === 3 ? 2 : stage} size="sm" />
+                      <Pron py={t.py!} tones={tonesOf(t.py!)} forceStage={stage === 3 ? 2 : stage} />
                     </span>
                   </span>
                   <span className="min-w-0 flex-1 break-keep">

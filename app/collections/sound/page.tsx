@@ -8,7 +8,7 @@ export const metadata = { title: "소리를 적는 한자" };
 export default function SoundCharsPage() {
   const all = SOUND_GROUPS.flatMap((g) => g.items.map((i) => i.s));
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <div className="space-y-2">
         <p className="text-sm text-ink-3">
           <Link href="/collections" className="hover:underline">← 한자 모음</Link>
@@ -31,12 +31,12 @@ export default function SoundCharsPage() {
         <CharSetQuiz chars={all} label="뜻·발음 퀴즈 10문제" />
       </div>
       {SOUND_GROUPS.map((g) => (
-        <section key={g.id} id={g.id} className="scroll-mt-16 space-y-3">
+        <section key={g.id} id={g.id} className="scroll-mt-16 space-y-2">
           <div>
             <h2 className="text-xl font-bold">{g.title}</h2>
             <p className="text-sm text-ink-2">{g.desc}</p>
           </div>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
             {g.items.map((i) => (
               <CharTile key={i.s} s={i.s} note={i.note} ex={i.ex} />
             ))}

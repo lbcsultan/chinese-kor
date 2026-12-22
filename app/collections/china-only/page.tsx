@@ -11,14 +11,14 @@ const UNCOMMON = chars.filter((c) => c.rank <= 2500 && c.kw >= 3 && c.kw <= 15);
 
 function Section({ title, desc, list }: { title: string; desc: string; list: typeof chars }) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-2">
       <div>
         <h2 className="text-xl font-bold">
           {title} <span className="text-base font-normal text-ink-3">{list.length}자</span>
         </h2>
         <p className="text-sm text-ink-2">{desc}</p>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((c) => (
           <CharTile key={c.s} s={c.s} showKw />
         ))}
@@ -29,7 +29,7 @@ function Section({ title, desc, list }: { title: string; desc: string; list: typ
 
 export default function ChinaOnlyPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <div className="space-y-2">
         <p className="text-sm text-ink-3">
           <Link href="/collections" className="hover:underline">← 한자 모음</Link>

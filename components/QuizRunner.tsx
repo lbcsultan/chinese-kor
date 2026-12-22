@@ -8,6 +8,7 @@ import { speak } from "@/lib/speech";
 import { Pron } from "./Pron";
 import { QuizInfo } from "./QuizInfo";
 import { useSettings } from "./settings";
+import { SpeakButton } from "./ui";
 
 interface Props {
   questions: Question[];
@@ -52,7 +53,7 @@ export function QuizRunner({ questions, onDone, explain }: Props) {
     }
     if (ok) {
       setSolved(true);
-      speak(q.speakText, settings.speechRate);
+      void speak(q.speakText);
     } else setWrong([...wrong, id]);
   };
 
@@ -74,7 +75,7 @@ export function QuizRunner({ questions, onDone, explain }: Props) {
     }
     if (r.correct) {
       setSolved(true);
-      speak(q.speakText, settings.speechRate);
+      void speak(q.speakText);
     } else {
       setWrong([...wrong, typed]);
       inputRef.current?.select();
@@ -89,7 +90,7 @@ export function QuizRunner({ questions, onDone, explain }: Props) {
   const reveal = () => {
     setSolved(true);
     setRevealed(true);
-    speak(q.speakText, settings.speechRate);
+    void speak(q.speakText);
   };
 
   const next = () => {
@@ -106,7 +107,7 @@ export function QuizRunner({ questions, onDone, explain }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
+    <div className="mx-auto max-w-xl space-y-3">
       <div className="flex items-center gap-3 text-sm text-ink-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
           <div className="h-full bg-accent transition-all" style={{ width: `${((i + (done ? 1 : 0)) / questions.length) * 100}%` }} />
@@ -114,19 +115,17 @@ export function QuizRunner({ questions, onDone, explain }: Props) {
         {i + 1} / {questions.length}
       </div>
 
-      <div className="rounded-2xl border border-line bg-card p-6 text-center">
+      <div className="rounded-2xl border border-line bg-card p-4 text-center">
         {q.promptSub && <p className="mb-2 text-sm text-ink-2">{q.promptSub}</p>}
         {q.promptKind === "hanzi" ? (
-          <div className="hanzi text-7xl" lang="zh-CN">{q.prompt}</div>
+          <div className={`hanzi leading-tight ${[...q.prompt].length <= 3 ? "text-8xl" : [...q.prompt].length <= 5 ? "text-6xl" : "text-4xl"}`} lang="zh-CN">{q.prompt}</div>
         ) : q.promptKind === "pron" && q.promptPy && q.promptTones ? (
           <div className="flex flex-col items-center gap-3">
             <Pron py={q.promptPy} tones={q.promptTones} size="xl" forceStage={pronStage === 1 ? 1 : pronStage === 2 ? 2 : 4} />
-            <button onClick={() => speak(q.speakText, settings.speechRate)} className="rounded-full border border-line px-3 py-1 text-sm text-ink-2">
-              ▶ 소리 듣기
-            </button>
+            <SpeakButton text={q.speakText} label="듣기" />
           </div>
         ) : (
-          <div className="text-2xl font-semibold">{q.prompt}</div>
+          <div className="break-keep text-3xl font-semibold">{q.prompt}</div>
         )}
         {q.kind === "char-to-hun" && <p className="mt-2 text-sm text-ink-2">한국식 훈음은?</p>}
         {q.kind === "word-to-meaning" && <p className="mt-2 text-sm text-ink-2">뜻은?</p>}
@@ -153,7 +152,7 @@ export function QuizRunner({ questions, onDone, explain }: Props) {
       {hint && <p className="text-sm text-tone-1" role="status">{hint}</p>}
 
       {!q.typing && (
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         {q.choices.map((c) => {
           const isWrong = wrong.includes(c.id);
           const state = isWrong
@@ -169,16 +168,16 @@ export function QuizRunner({ questions, onDone, explain }: Props) {
               onClick={() => pick(c.id)}
               disabled={isWrong || done}
               aria-label={isWrong ? `${c.label} (오답)` : undefined}
-              className={`flex min-h-20 items-center justify-center rounded-xl border-2 border-line bg-card p-3 text-lg transition disabled:cursor-default ${state}`}
+              className={`flex min-h-20 items-center justify-center rounded-xl border-2 border-line bg-card p-2 text-xl transition disabled:cursor-default ${state}`}
             >
               {c.py && c.tones ? (
                 <Pron py={c.py} tones={c.tones} size="lg" forceStage={pronStage} />
               ) : c.hanzi ? (
-                <span className="hanzi text-4xl" lang="zh-CN">{c.label}</span>
+                <span className={`hanzi ${[...c.label].length <= 3 ? "text-5xl" : [...c.label].length <= 5 ? "text-3xl" : "text-2xl"}`} lang="zh-CN">{c.label}</span>
               ) : c.hanja ? (
-                <span className="hanja text-4xl" lang="ko">{c.label}</span>
+                <span className="hanja text-5xl" lang="ko">{c.label}</span>
               ) : (
-                <span>{c.label}</span>
+                <span className="break-keep">{c.label}</span>
               )}
             </button>
           );
@@ -283,7 +282,7 @@ function TypingAnswer({
               disabled={done}
               onClick={() => addTone(d)}
               aria-label={d === 5 ? "경성 (5)" : `${d}성`}
-              className={`tone-${d === 5 ? 0 : d} h-9 min-w-9 rounded-xl border-2 border-current px-2 font-bold active:scale-95 disabled:opacity-40`}
+              className={`tone-${d === 5 ? 0 : d} h-11 min-w-10 rounded-xl border-2 border-current px-2 font-bold active:scale-95 disabled:opacity-40`}
             >
               {d === 5 ? "경" : d}
             </button>

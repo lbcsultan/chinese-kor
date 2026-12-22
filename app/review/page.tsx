@@ -32,7 +32,7 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="mx-auto max-w-xl space-y-3">
       <h1 className="text-2xl font-bold">복습</h1>
       {result && (
         <div className="rounded-2xl bg-tone-2/10 p-4 text-center">
@@ -47,10 +47,10 @@ export default function ReviewPage() {
           오답 노트
         </button>
       </div>
-      <div className="rounded-2xl border border-line bg-card p-5">
+      <div className="rounded-2xl border border-line bg-card px-4 py-3">
         <p className="text-sm text-ink-2">{mistakesOnly ? "최근에 틀린 것" : "지금 복습할 때가 된 것"}</p>
         <p className="text-4xl font-bold">{due.length}개</p>
-        <p className="hanzi mt-2 line-clamp-3 text-2xl tracking-wider" lang="zh-CN">
+        <p className="hanzi mt-2 line-clamp-3 text-3xl tracking-wider" lang="zh-CN">
           {due.slice(0, 60).map((k) => k.slice(2)).join(" ")}
         </p>
       </div>

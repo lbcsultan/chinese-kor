@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
+import type { Deck } from "@/lib/decks";
 import type { HangulStyle } from "@/lib/pinyin";
 
 /**
@@ -15,11 +16,8 @@ export interface Settings {
   hangulStyle: HangulStyle;
   palette: "default" | "colorblind";
   toneMarks: boolean; // 색과 함께 성조 기호(‾ ↗ ⌄ ↘) 표시
-  speechRate: number;
-  /** 문장 입력 모드: 따라 치기, 보고 치기(발음 숨김), 조립하기(한국어 뜻만), 받아쓰기(소리만) */
-  typingMode: "follow" | "recall" | "compose" | "dictation";
-  /** 문장 입력: 단어를 맞히면 소리 내기 */
-  typingSound: boolean;
+  /** 문장 입력 모드: 따라 치기, 보고 치기(발음 숨김), 조립하기(한국어 뜻만) */
+  typingMode: "follow" | "recall" | "compose";
   /** 문장 입력: 성조 없이 연습 (발음만 맞으면 넘어가고 정답 성조를 보여 줌) */
   typingNoTone: boolean;
   /** 문장 입력: 한글 발음으로 칠지 병음으로 칠지 */
@@ -28,6 +26,10 @@ export interface Settings {
   quizTyping: boolean;
   /** 자유 입력: 성조 숫자 없이 고르면 성조까지 친 모양을 알려 주기 */
   freeToneHint: boolean;
+  /** 오늘 학습: 고른 묶음, 한 뭉치의 개수, 묶음마다 지금 위치(몇 번째 항목부터인지) */
+  studyDeck: Deck;
+  studySize: number;
+  studyPos: Partial<Record<Deck, number>>;
 }
 
 const DEFAULTS: Settings = {
@@ -35,13 +37,14 @@ const DEFAULTS: Settings = {
   hangulStyle: "learner",
   palette: "default",
   toneMarks: false,
-  speechRate: 0.7,
   typingMode: "follow",
-  typingSound: true,
   typingNoTone: false,
   typingInput: "hangul",
   freeToneHint: false,
   quizTyping: true,
+  studyDeck: "chars",
+  studySize: 5,
+  studyPos: {},
 };
 
 const KEY = "lc.settings.v1";
@@ -56,8 +59,6 @@ function read(): Settings {
   cacheRaw = raw;
   try {
     const saved = raw ? JSON.parse(raw) : {};
-    // 예전 기본값(0.8)이 저장된 경우 새 기본값(0.7)으로 (rv: 저장 형식 버전)
-    if (!saved.rv && saved.speechRate === 0.8) saved.speechRate = DEFAULTS.speechRate;
     cache = { ...DEFAULTS, ...saved };
   } catch {
     cache = DEFAULTS;

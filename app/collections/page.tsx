@@ -45,11 +45,11 @@ export default function CollectionsPage() {
       <ul className="grid gap-3 sm:grid-cols-2">
         {cards.map((c) => (
           <li key={c.href}>
-            <Link href={c.href} className="block h-full rounded-2xl border border-line bg-card p-5 hover:border-ink-3">
-              <span className="hanzi block text-4xl tracking-wider" lang="zh-CN">
+            <Link href={c.href} className="block h-full rounded-2xl border border-line bg-card px-4 py-3 hover:border-ink-3">
+              <span className="hanzi block text-5xl tracking-wider" lang="zh-CN">
                 {c.sample}
               </span>
-              <span className="mt-2 block font-bold">{c.title}</span>
+              <span className="mt-1 block text-lg font-bold">{c.title}</span>
               <span className="block text-sm text-ink-2">{c.desc}</span>
               <span className="mt-2 inline-block rounded-full bg-accent-soft px-2.5 py-0.5 text-xs text-accent">{c.count}</span>
             </Link>

@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { useSettings } from "@/components/settings";
+import { DECK_LABEL } from "@/lib/decks";
 import { isDue, streak, useNow, useProgress } from "@/lib/progress";
 
 export function Dashboard() {
   const progress = useProgress();
   const now = useNow();
+  const { settings } = useSettings();
+  const pos = settings.studyPos[settings.studyDeck];
   const stats = useMemo(() => {
     const entries = Object.entries(progress.items);
     const chars = entries.filter(([k]) => k.startsWith("c:"));
@@ -23,13 +27,13 @@ export function Dashboard() {
   const pct = (n: number, total: number) => `${Math.min(100, (n / total) * 100)}%`;
 
   return (
-    <section className="grid gap-3 md:grid-cols-[2fr_1fr]">
-      <div className="rounded-2xl border border-line bg-card p-5">
+    <section className="grid gap-2 md:grid-cols-[2fr_1fr]">
+      <div className="rounded-2xl border border-line bg-card px-4 py-3">
         <p className="text-sm text-ink-2">글자 진도</p>
         <p className="text-3xl font-bold">
           {stats.chars} <span className="text-base font-normal text-ink-3">/ 2,500자 시작 · {stats.known}자 익숙함</span>
         </p>
-        <div className="mt-3 space-y-2 text-xs text-ink-2">
+        <div className="mt-2 space-y-1.5 text-sm text-ink-2">
           {[
             { label: "1구간 1,000자 (글의 약 90%)", total: 1000 },
             { label: "2구간 2,500자 (글의 약 98%)", total: 2500 },
@@ -47,18 +51,18 @@ export function Dashboard() {
         </div>
         <p className="mt-3 text-sm text-ink-2">단어 {stats.words}개 시작 · 연속 {stats.streak}일째</p>
       </div>
-      <div className="flex flex-col gap-3">
-        <Link href="/study" className="flex flex-1 flex-col justify-center rounded-2xl bg-accent p-5 text-white">
-          <span className="text-lg font-bold">새로 배우기 →</span>
-          <span className="text-sm opacity-90">다음 글자 5개</span>
+      <div className="grid grid-cols-3 gap-2 max-md:order-first md:grid-cols-1">
+        <Link href="/study" className="flex flex-1 flex-col justify-center rounded-2xl bg-accent px-3 py-3 text-white">
+          <span className="text-lg font-bold leading-tight">오늘 학습</span>
+          <span className="break-keep text-sm leading-snug opacity-90">{DECK_LABEL[settings.studyDeck]} {pos === undefined ? "이어서" : `${Math.floor(pos / settings.studySize) + 1}번 뭉치부터`}</span>
         </Link>
-        <Link href="/review" className="flex flex-1 flex-col justify-center rounded-2xl border border-line bg-card p-5">
-          <span className="text-lg font-bold">복습 {stats.due}개 →</span>
-          <span className="text-sm text-ink-2">잊기 전에 다시 보기</span>
+        <Link href="/review" className="flex flex-1 flex-col justify-center rounded-2xl border border-line bg-card px-3 py-3">
+          <span className="text-lg font-bold leading-tight">복습 {stats.due}개</span>
+          <span className="break-keep text-sm leading-snug text-ink-2">잊기 전에 다시 보기</span>
         </Link>
-        <Link href="/typing" className="flex flex-1 flex-col justify-center rounded-2xl border border-line bg-card p-5">
-          <span className="text-lg font-bold">문장 입력 →</span>
-          <span className="text-sm text-ink-2">한글+성조 숫자로 문장 치기</span>
+        <Link href="/typing" className="flex flex-1 flex-col justify-center rounded-2xl border border-line bg-card px-3 py-3">
+          <span className="text-lg font-bold leading-tight">문장 입력</span>
+          <span className="break-keep text-sm leading-snug text-ink-2">한글+성조 숫자로 문장 치기</span>
         </Link>
       </div>
     </section>

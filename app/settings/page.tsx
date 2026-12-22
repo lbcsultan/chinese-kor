@@ -4,7 +4,6 @@ import { Pron } from "@/components/Pron";
 import { InstallGuide } from "@/components/Pwa";
 import { useSettings, type Settings } from "@/components/settings";
 import { resetProgress } from "@/lib/progress";
-import { speak } from "@/lib/speech";
 
 const SAMPLE = { py: ["zhōng", "guó"], tones: [1, 2] as const };
 const SAMPLE2 = { py: ["běi", "jīng"], tones: [3, 1] as const };
@@ -27,10 +26,10 @@ export default function SettingsPage() {
   const set = <K extends keyof Settings>(k: K) => (v: Settings[K]) => update({ [k]: v } as Partial<Settings>);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="text-2xl font-bold">설정</h1>
 
-      <section className="space-y-3">
+      <section className="space-y-2">
         <h2 className="font-bold">발음 표시 단계</h2>
         <p className="text-sm text-ink-2">처음엔 한글 발음만 보다가, 익숙해질수록 병음으로 넘어가요. 자동은 글자마다 맞힌 횟수에 따라 바뀝니다.</p>
         <div className="grid gap-2 sm:grid-cols-5">
@@ -45,7 +44,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-2">
         <h2 className="font-bold">한글 발음 표기 방식</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           <Option value="learner" current={settings.hangulStyle} onPick={set("hangulStyle")}>
@@ -63,10 +62,9 @@ export default function SettingsPage() {
             </p>
           </Option>
         </div>
-        <button onClick={() => speak("中国，北京", settings.speechRate)} className="text-sm underline">실제 소리 들어 보기</button>
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-2">
         <h2 className="font-bold">성조 색</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {(["default", "colorblind"] as const).map((p) => (
@@ -91,21 +89,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="font-bold">읽기 속도</h2>
-        <input
-          type="range" min={0.5} max={1.2} step={0.1} value={settings.speechRate}
-          onChange={(e) => update({ speechRate: Number(e.target.value) })}
-          className="w-full"
-        />
-        <p className="text-sm text-ink-2">
-          {settings.speechRate.toFixed(1)}배 ·{" "}
-          <button onClick={() => speak("你好，我是学生。", settings.speechRate)} className="underline">들어 보기</button>
-        </p>
-        <p className="text-xs text-ink-3">발음은 브라우저의 중국어 음성을 사용해요. 기기에 따라 음질이 다를 수 있어요.</p>
-      </section>
-
-      <section className="space-y-3">
+      <section className="space-y-2">
         <h2 className="font-bold">퀴즈</h2>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={settings.quizTyping} onChange={(e) => update({ quizTyping: e.target.checked })} />
@@ -114,16 +98,20 @@ export default function SettingsPage() {
         <p className="text-xs text-ink-3">끄면 보기를 고르는 문제만 나와요. 이미 만든 퀴즈에는 다음 퀴즈부터 적용돼요.</p>
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-2">
         <h2 className="font-bold">앱으로 설치</h2>
         <InstallGuide />
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-2">
         <h2 className="font-bold">학습 기록</h2>
         <p className="text-sm text-ink-2">학습 기록은 이 브라우저에만 저장돼요.</p>
         <button
-          onClick={() => confirm("학습 기록을 모두 지울까요? 되돌릴 수 없어요.") && resetProgress()}
+          onClick={() => {
+            if (!confirm("학습 기록을 모두 지울까요? 되돌릴 수 없어요.")) return;
+            resetProgress();
+            update({ studyPos: {} });
+          }}
           className="rounded-xl border border-tone-1 px-4 py-2 text-sm tone-1"
         >
           학습 기록 초기화

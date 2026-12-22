@@ -7,7 +7,6 @@ const SOURCES = [
   { name: "한국 한자 훈음, 한자어 독음", by: "libhangul 한자 사전 (Choe Hwanjin)", license: "BSD 3-Clause", url: "https://github.com/libhangul/libhangul" },
   { name: "영어 뜻 (한국어 뜻이 없는 단어)", by: "CC-CEDICT (MDBG)", license: "CC BY-SA 4.0", url: "https://www.mdbg.net/chinese/dictionary?page=cc-cedict" },
   { name: "발음 녹음 (음절·단어)", by: "audio-cmn (Hugo Lopez 외) · 음절 녹음 Chen Wang · 단어 녹음 Yue Tan (SWAC)", license: "CC BY-SA", url: "https://github.com/hugolpz/audio-cmn" },
-  { name: "획순 애니메이션", by: "Hanzi Writer (코드) · Make Me a Hanzi (획 데이터)", license: "MIT · Arphic Public License", url: "https://hanziwriter.org" },
 ];
 
 export default function AboutPage() {
