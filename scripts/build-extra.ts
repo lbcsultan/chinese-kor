@@ -5,6 +5,7 @@
  * - content/words/phrases.txt : HSK 목록에 없는 사자성어·긴 표현
  * - content/words/places.txt  : 지명·나라
  * - content/words/topics.txt  : 인명·기관·상품·브랜드·가게·간판·표지판 → 지명과 함께 data/topics.json 으로
+ * - content/words/tech.txt    : IT·보안·인공지능 같은 전문분야 용어 → data/topics.json 으로
  * build-data.ts 를 다시 돌린 뒤에도 이어서 돌려야 한다 (npm run data 가 둘 다 실행).
  */
 import fs from "node:fs";
@@ -91,8 +92,11 @@ const lines = (p: string) => fs.readFileSync(file(p), "utf8").split(/\r?\n/).fil
 
 for (const l of lines("content/words/phrases.txt")) add(l);
 
+/** 전문분야: 이미 있는 단어에 전문 용어로서의 뜻을 덧붙인다 */
+const TECH = new Set(lines("content/words/tech.txt").filter((l) => l.startsWith("==")).map((l) => l.slice(2).split("|")[0].trim()));
+
 const topics: Topic[] = [{ id: "place", title: "지명·나라", desc: "중국의 성과 도시, 명소, 세계 나라 이름", sample: "北京", groups: [] }];
-for (const l of [...lines("content/words/places.txt"), ...lines("content/words/topics.txt")]) {
+for (const l of [...lines("content/words/places.txt"), ...lines("content/words/topics.txt"), ...lines("content/words/tech.txt")]) {
   const cells = l.replace(/^=+/, "").split("|").map((x) => x.trim());
   if (l.startsWith("==")) topics.push({ id: cells[0], title: cells[1], desc: cells[2], sample: cells[3], groups: [] });
   else if (l.startsWith("=")) topics[topics.length - 1].groups.push({ id: cells[0], title: cells[1], desc: cells[2], items: [] });
@@ -100,7 +104,7 @@ for (const l of [...lines("content/words/places.txt"), ...lines("content/words/t
     // 한 글자 항목은 글자 목록에 이미 있으므로 메모만
     const one = [...cells[0]].length === 1;
     if (one && !charMap.has(cells[0])) throw new Error(`글자 목록에 없음: ${l}`);
-    topics[topics.length - 1].groups.at(-1)!.items.push(one ? { s: cells[0], note: cells[1] } : add(l, topics.at(-1)!.id === "brand" || (topics.at(-1)!.id === "person" && topics.at(-1)!.groups.at(-1)!.id !== "title")));
+    topics[topics.length - 1].groups.at(-1)!.items.push(one ? { s: cells[0], note: cells[1] } : add(l, TECH.has(topics.at(-1)!.id) || topics.at(-1)!.id === "brand" || (topics.at(-1)!.id === "person" && topics.at(-1)!.groups.at(-1)!.id !== "title")));
   }
 }
 /** 단어 → 들어 있는 분류 */

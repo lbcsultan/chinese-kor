@@ -1,0 +1,256 @@
+# 전문분야 용어 (IT): 간체|정자|병음|한국어 뜻|한국 한자음|영어·메모 (Claude 초안, 사용자 검수 필요)
+# 이미 있는 단어는 뜻을 덮어쓰지 않고, 빠진 전문 분야의 뜻만 뒤에 덧붙인다
+== it | IT·컴퓨터 | 하드웨어, 운영체제, 저장, 클라우드 | 电脑
+= hardware | 하드웨어 | 컴퓨터를 이루는 부품
+电脑|電腦|diàn nǎo|컴퓨터|전뇌|computer · 전문 용어로는 计算机
+计算机|計算機|jì suàn jī|컴퓨터|계산기|computer · 学를 붙이면 컴퓨터 과학
+硬件|硬件|yìng jiàn|하드웨어|경건|hardware
+中央处理器|中央處理器|zhōng yāng chǔ lǐ qì|중앙 처리 장치(CPU)|중앙처리기|CPU
+图形处理器|圖形處理器|tú xíng chǔ lǐ qì|그래픽 처리 장치(GPU)|도형처리기|GPU
+芯片|芯片|xīn piàn|칩, 반도체|심편|chip
+半导体|半導體|bàn dǎo tǐ|반도체|반도체|semiconductor
+主板|主板|zhǔ bǎn|메인보드|주판|mainboard
+内存|內存|nèi cún|메모리, 램(RAM)|내존|memory, RAM
+硬盘|硬盤|yìng pán|하드 디스크|경반|hard disk
+固态硬盘|固態硬盤|gù tài yìng pán|SSD, 고체 상태 드라이브|고태경반|SSD
+显卡|顯卡|xiǎn kǎ|그래픽 카드|현잡|graphics card
+显示器|顯示器|xiǎn shì qì|모니터|현시기|monitor
+键盘|鍵盤|jiàn pán|키보드|건반|keyboard
+鼠标|鼠標|shǔ biāo|마우스|서표|mouse
+打印机|打印機|dǎ yìn jī|프린터|타인기|printer
+接口|接口|jiē kǒu|인터페이스, 연결 단자|접구|interface · API도 이 말로 불러요
+= system | 운영체제·소프트웨어 | 컴퓨터를 움직이는 것
+软件|軟件|ruǎn jiàn|소프트웨어|연건|software
+操作系统|操作系統|cāo zuò xì tǒng|운영체제(OS)|조작계통|operating system
+应用程序|應用程序|yìng yòng chéng xù|응용 프로그램, 앱|응용정서|application
+驱动程序|驅動程序|qū dòng chéng xù|드라이버|구동정서|driver
+桌面|桌面|zhuō miàn|바탕 화면|탁면|desktop
+文件夹|文件夾|wén jiàn jiá|폴더|문건협|folder
+安装|安裝|ān zhuāng|설치하다|안장|install
+卸载|卸載|xiè zài|제거하다, 삭제하다|사재|uninstall
+更新|更新|gēng xīn|업데이트하다|갱신|update
+升级|升級|shēng jí|업그레이드하다|승급|upgrade
+兼容|兼容|jiān róng|호환되다|겸용|compatible
+重启|重啟|chóng qǐ|다시 시작하다, 재부팅하다|중계|restart
+死机|死機|sǐ jī|(컴퓨터가) 멈추다, 다운되다|사기|freeze, crash
+= cloud | 서버·클라우드 | 데이터를 두고 일을 시키는 곳
+服务器|服務器|fú wù qì|서버|복무기|server
+云计算|雲計算|yún jì suàn|클라우드 컴퓨팅|운계산|cloud computing
+云存储|雲存儲|yún cún chǔ|클라우드 저장소|운존저|cloud storage
+虚拟机|虛擬機|xū nǐ jī|가상 머신|허의기|virtual machine
+数据中心|數據中心|shù jù zhōng xīn|데이터 센터|수거중심|data center
+备份|備份|bèi fèn|백업, 백업하다|비분|backup
+容器|容器|róng qì|용기; 컨테이너|용기|container
+部署|部署|bù shǔ|배포하다|부서|deploy
+负载均衡|負載均衡|fù zài jūn héng|부하 분산, 로드 밸런싱|부재균형|load balancing
+分布式系统|分布式系統|fēn bù shì xì tǒng|분산 시스템|분포식계통|distributed system
+== dev | 개발·데이터 | 프로그래밍, 데이터베이스, 데이터 분석 | 代码
+= code | 프로그래밍 | 코드를 짤 때 쓰는 말
+编程|編程|biān chéng|프로그래밍하다, 코딩하다|편정|programming
+代码|代碼|dài mǎ|코드|대마|code
+源代码|源代碼|yuán dài mǎ|소스 코드|원대마|source code
+程序员|程序員|chéng xù yuán|프로그래머|정서원|programmer
+编程语言|編程語言|biān chéng yǔ yán|프로그래밍 언어|편정어언|programming language
+变量|變量|biàn liàng|변수|변량|variable
+函数|函數|hán shù|함수|함수|function
+数组|數組|shù zǔ|배열|수조|array
+循环|循環|xún huán|반복문|순환|loop
+对象|對象|duì xiàng|객체|대상|object
+参数|參數|cān shù|매개 변수, 파라미터|참수|parameter
+字符串|字符串|zì fú chuàn|문자열|자부관|string
+算法|算法|suàn fǎ|알고리즘|산법|algorithm
+数据结构|數據結構|shù jù jié gòu|자료 구조|수거결구|data structure
+注释|注釋|zhù shì|주석|주석|comment
+= devwork | 개발 과정 | 만들고, 시험하고, 고치는 일
+开发|開發|kāi fā|개발하다|개발|develop
+开源|開源|kāi yuán|오픈 소스|개원|open source
+框架|框架|kuàng jià|프레임워크|광가|framework
+编译|編譯|biān yì|컴파일하다|편역|compile
+调试|調試|tiáo shì|디버깅하다|조시|debug
+测试|測試|cè shì|테스트|측시|test
+漏洞|漏洞|lòu dòng|취약점|루동|bug, vulnerability
+版本|版本|bǎn běn|버전, 판본|판본|version
+版本控制|版本控制|bǎn běn kòng zhì|버전 관리|판본공제|version control
+需求|需求|xū qiú|요구 사항|수구|requirement
+= data | 데이터 | 모으고 다루고 분석하기
+数据|數據|shù jù|데이터|수거|data
+数据库|數據庫|shù jù kù|데이터베이스|수거고|database
+大数据|大數據|dà shù jù|빅 데이터|대수거|big data
+数据分析|數據分析|shù jù fēn xī|데이터 분석|수거분석|data analysis
+数据挖掘|數據挖掘|shù jù wā jué|데이터 마이닝|수거알굴|data mining
+可视化|可視化|kě shì huà|시각화|가시화|visualization
+查询|查詢|chá xún|쿼리|사순|query
+索引|索引|suǒ yǐn|색인, 인덱스|색인|index
+缓存|緩存|huǎn cún|캐시|완존|cache
+== web | 웹·인터넷 | 웹사이트, 네트워크, 온라인 서비스 | 网站
+= site | 웹사이트 | 브라우저로 보는 것
+互联网|互聯網|hù lián wǎng|인터넷|호련망|internet
+网站|網站|wǎng zhàn|웹사이트|망참|website
+网页|網頁|wǎng yè|웹 페이지|망혈|web page
+网址|網址|wǎng zhǐ|URL|망지|URL
+浏览器|瀏覽器|liú lǎn qì|브라우저|류람기|browser
+搜索引擎|搜索引擎|sōu suǒ yǐn qíng|검색 엔진|수색인경|search engine
+链接|鏈接|liàn jiē|링크|연접|link
+超链接|超鏈接|chāo liàn jiē|하이퍼링크|초련접|hyperlink
+域名|域名|yù míng|도메인 이름|역명|domain name
+首页|首頁|shǒu yè|홈페이지 첫 화면|수혈|home page
+前端|前端|qián duān|프런트엔드|전단|front end
+后端|後端|hòu duān|백엔드|후단|back end
+响应式设计|響應式設計|xiǎng yìng shì shè jì|반응형 디자인|향응식설계|responsive design
+= network | 네트워크 | 컴퓨터를 이어 주는 기술
+网络|網絡|wǎng luò|네트워크, 인터넷|망락|network
+协议|協議|xié yì|프로토콜|협의|protocol
+路由器|路由器|lù yóu qì|공유기, 라우터|노유기|router
+带宽|帶寬|dài kuān|대역폭|대관|bandwidth
+流量|流量|liú liàng|트래픽|유량|traffic, mobile data
+局域网|局域網|jú yù wǎng|근거리 통신망(LAN)|국역망|LAN
+宽带|寬帶|kuān dài|광대역 인터넷|관대|broadband
+端口|端口|duān kǒu|포트|단구|port
+客户端|客戶端|kè hù duān|클라이언트|객호단|client
+延迟|延遲|yán chí|지연되다; 지연 시간|연지|latency
+= online | 온라인에서 하는 일 | 앱과 사이트에서 보는 말
+账号|賬號|zhàng hào|계정|장호|account
+用户名|用戶名|yòng hù míng|사용자 이름, 아이디|용호명|username
+注册|註冊|zhù cè|회원 가입하다|주책|sign up
+登录|登錄|dēng lù|로그인하다|등록|log in
+退出|退出|tuì chū|로그아웃|퇴출|log out
+上传|上傳|shàng chuán|업로드하다|상전|upload
+下载|下載|xià zài|다운로드하다|하재|download
+在线|在線|zài xiàn|온라인|재선|online
+电子商务|電子商務|diàn zǐ shāng wù|전자 상거래|전자상무|e-commerce
+社交媒体|社交媒體|shè jiāo méi tǐ|소셜 미디어|사교매체|social media
+二维码|二維碼|èr wéi mǎ|QR 코드|이유마|QR code
+直播|直播|zhí bō|라이브 방송|직파|live streaming
+== iot | IoT·통신 | 사물인터넷, 센서, 무선 통신, 스마트 기기 | 物联网
+= iotbase | 사물인터넷 | 물건이 인터넷에 이어질 때 쓰는 말
+物联网|物聯網|wù lián wǎng|사물인터넷(IoT)|물련망|IoT
+传感器|傳感器|chuán gǎn qì|센서|전감기|sensor
+智能家居|智能家居|zhì néng jiā jū|스마트 홈|지능가거|smart home
+智能手表|智能手錶|zhì néng shǒu biǎo|스마트 워치|지능수표|smart watch
+可穿戴设备|可穿戴設備|kě chuān dài shè bèi|웨어러블 기기|가천대설비|wearable device
+智慧城市|智慧城市|zhì huì chéng shì|스마트 시티|지혜성시|smart city
+智能电网|智能電網|zhì néng diàn wǎng|스마트 그리드|지능전망|smart grid
+车联网|車聯網|chē lián wǎng|차량 인터넷, 커넥티드 카|차련망|internet of vehicles
+工业互联网|工業互聯網|gōng yè hù lián wǎng|산업 인터넷|공업호련망|industrial internet
+远程控制|遠程控制|yuǎn chéng kòng zhì|원격 제어|원정공제|remote control
+实时监控|實時監控|shí shí jiān kòng|실시간 모니터링|실시감공|real-time monitoring
+数字孪生|數字孿生|shù zì luán shēng|디지털 트윈|수자산생|digital twin
+= device | 장치 | 작은 컴퓨터와 부품
+设备|設備|shè bèi|장치|설비|device
+嵌入式系统|嵌入式系統|qiàn rù shì xì tǒng|임베디드 시스템|감입식계통|embedded system
+单片机|單片機|dān piàn jī|마이크로컨트롤러(MCU)|단편기|microcontroller
+电路板|電路板|diàn lù bǎn|회로 기판|전로판|circuit board
+执行器|執行器|zhí xíng qì|액추에이터, 구동 장치|집행기|actuator
+网关|網關|wǎng guān|게이트웨이|망관|gateway
+边缘计算|邊緣計算|biān yuán jì suàn|에지 컴퓨팅|변연계산|edge computing
+固件|固件|gù jiàn|펌웨어|고건|firmware
+电池|電池|diàn chí|배터리|전지|battery
+功耗|功耗|gōng hào|소비 전력|공모|power consumption
+无人机|無人機|wú rén jī|드론|무인기|drone
+机器人|機器人|jī qì rén|로봇|기기인|robot
+= wireless | 무선 통신 | 선 없이 이어지는 기술
+无线网络|無線網絡|wú xiàn wǎng luò|무선 네트워크|무선망락|wireless network, Wi-Fi
+蓝牙|藍牙|lán yá|블루투스|남아|Bluetooth
+信号|信號|xìn hào|신호|신호|signal
+基站|基站|jī zhàn|기지국|기참|base station
+天线|天線|tiān xiàn|안테나|천선|antenna
+移动通信|移動通信|yí dòng tōng xìn|이동 통신|이동통신|mobile communication
+射频识别|射頻識別|shè pín shí bié|무선 주파수 인식(RFID)|사빈식별|RFID
+近场通信|近場通信|jìn chǎng tōng xìn|근거리 무선 통신(NFC)|근장통신|NFC
+卫星导航|衛星導航|wèi xīng dǎo háng|위성 항법|위성도항|satellite navigation · 중국 것은 北斗
+定位|定位|dìng wèi|위치 측정|정위|positioning
+== security | 정보보안 | 인증, 암호, 해킹, 개인정보 | 密码
+= attack | 공격과 위협 | 뉴스와 보안 안내에 나오는 말
+黑客|黑客|hēi kè|해커|흑객|hacker
+病毒|病毒|bìng dú|바이러스|병독|virus
+木马|木馬|mù mǎ|트로이 목마|목마|Trojan horse
+恶意软件|惡意軟件|è yì ruǎn jiàn|악성 소프트웨어|악의연건|malware
+勒索软件|勒索軟件|lè suǒ ruǎn jiàn|랜섬웨어|늑색연건|ransomware
+钓鱼网站|釣魚網站|diào yú wǎng zhàn|피싱 사이트|조어망참|phishing site
+网络攻击|網絡攻擊|wǎng luò gōng jī|사이버 공격|망락공격|cyber attack
+拒绝服务攻击|拒絕服務攻擊|jù jué fú wù gōng jī|서비스 거부 공격(DoS)|거절복무공격|denial of service
+入侵|入侵|rù qīn|침입하다|입침|intrusion
+数据泄露|數據洩露|shù jù xiè lòu|데이터 유출|수거설로|data breach
+后门|後門|hòu mén|뒷문; 백도어|후문|backdoor
+僵尸网络|僵屍網絡|jiāng shī wǎng luò|봇넷|강시망락|botnet
+社会工程学|社會工程學|shè huì gōng chéng xué|사회 공학|사회공정학|social engineering
+零日漏洞|零日漏洞|líng rì lòu dòng|제로데이 취약점|영일루동|zero-day
+= defense | 막고 지키기 | 보안 제품과 하는 일
+信息安全|信息安全|xìn xī ān quán|정보 보안|신식안전|information security
+网络安全|網絡安全|wǎng luò ān quán|네트워크 보안, 사이버 보안|망락안전|cyber security
+防火墙|防火牆|fáng huǒ qiáng|방화벽|방화장|firewall
+杀毒软件|殺毒軟件|shā dú ruǎn jiàn|백신 프로그램|살독연건|antivirus software
+入侵检测|入侵檢測|rù qīn jiǎn cè|침입 탐지|입침검측|intrusion detection
+渗透测试|滲透測試|shèn tòu cè shì|모의 침투 시험|삼투측시|penetration test
+补丁|補丁|bǔ dīng|패치|보정|patch
+权限|權限|quán xiàn|권한|권한|permission
+访问控制|訪問控制|fǎng wèn kòng zhì|접근 제어|방문공제|access control
+安全审计|安全審計|ān quán shěn jì|보안 감사|안전심계|security audit
+风险评估|風險評估|fēng xiǎn píng gū|위험 평가|풍험평고|risk assessment
+= crypto | 암호와 인증 | 본인임을 확인하고 내용을 감추는 기술
+密码|密碼|mì mǎ|비밀번호, 암호|밀마|password
+密码学|密碼學|mì mǎ xué|암호학|밀마학|cryptography
+加密|加密|jiā mì|암호화하다|가밀|encrypt
+解密|解密|jiě mì|복호화하다, 암호를 풀다|해밀|decrypt
+密钥|密鑰|mì yào|암호 키|밀약|key
+公钥|公鑰|gōng yào|공개 키|공약|public key
+私钥|私鑰|sī yào|개인 키|사약|private key
+对称加密|對稱加密|duì chèn jiā mì|대칭 키 암호화|대칭가밀|symmetric encryption
+哈希函数|哈希函數|hā xī hán shù|해시 함수|합희함수|hash function
+数字签名|數字簽名|shù zì qiān míng|전자 서명, 디지털 서명|수자첨명|digital signature
+数字证书|數字證書|shù zì zhèng shū|디지털 인증서|수자증서|digital certificate
+身份验证|身份驗證|shēn fèn yàn zhèng|신원 인증|신분험증|authentication
+双重认证|雙重認證|shuāng chóng rèn zhèng|이중 인증|쌍중인증|two-factor authentication
+验证码|驗證碼|yàn zhèng mǎ|인증 번호, 보안 문자|험증마|verification code
+指纹识别|指紋識別|zhǐ wén shí bié|지문 인식|지문식별|fingerprint recognition
+人脸识别|人臉識別|rén liǎn shí bié|얼굴 인식|인검식별|face recognition
+隐私|隱私|yǐn sī|사생활, 프라이버시|은사|privacy
+个人信息|個人信息|gè rén xìn xī|개인정보|개인신식|personal information
+区块链|區塊鏈|qū kuài liàn|블록체인|구괴련|blockchain
+== ai | 인공지능 | 기계 학습, 생성형 AI, 활용 분야 | 智能
+= aibase | 기본 개념 | 인공지능 이야기에 늘 나오는 말
+人工智能|人工智能|rén gōng zhì néng|인공지능(AI)|인공지능|AI
+机器学习|機器學習|jī qì xué xí|기계 학습, 머신 러닝|기기학습|machine learning
+深度学习|深度學習|shēn dù xué xí|딥 러닝|심도학습|deep learning
+强化学习|強化學習|qiáng huà xué xí|강화 학습|강화학습|reinforcement learning
+监督学习|監督學習|jiān dū xué xí|지도 학습|감독학습|supervised learning
+无监督学习|無監督學習|wú jiān dū xué xí|비지도 학습|무감독학습|unsupervised learning
+神经网络|神經網絡|shén jīng wǎng luò|신경망|신경망락|neural network
+模型|模型|mó xíng|모형, 모델|모형|model
+训练|訓練|xùn liàn|(AI를) 학습시키다|훈련|training
+推理|推理|tuī lǐ|추론|추리|inference, reasoning
+数据集|數據集|shù jù jí|데이터 세트|수거집|dataset
+标注|標註|biāo zhù|표시하다; 라벨링하다|표주|labeling
+特征|特徵|tè zhēng|특징|특징|feature
+过拟合|過擬合|guò nǐ hé|과적합|과의합|overfitting
+准确率|準確率|zhǔn què lǜ|정확도|준확률|accuracy
+算力|算力|suàn lì|연산 능력, 컴퓨팅 파워|산력|computing power
+= genai | 생성형 AI | 챗봇과 함께 널리 쓰이게 된 말
+生成式人工智能|生成式人工智能|shēng chéng shì rén gōng zhì néng|생성형 인공지능|생성식인공지능|generative AI
+大模型|大模型|dà mó xíng|거대 모델|대모형|large model
+大语言模型|大語言模型|dà yǔ yán mó xíng|대규모 언어 모델(LLM)|대어언모형|LLM
+聊天机器人|聊天機器人|liáo tiān jī qì rén|챗봇|요천기기인|chatbot
+智能体|智能體|zhì néng tǐ|AI 에이전트|지능체|AI agent
+提示词|提示詞|tí shì cí|프롬프트|제시사|prompt
+词元|詞元|cí yuán|토큰|사원|token
+上下文|上下文|shàng xià wén|문맥, 맥락|상하문|context
+微调|微調|wēi tiáo|미세 조정, 파인 튜닝|미조|fine-tuning
+多模态|多模態|duō mó tài|멀티모달|다모태|multimodal
+幻觉|幻覺|huàn jué|환각|환각|hallucination
+检索增强生成|檢索增強生成|jiǎn suǒ zēng qiáng shēng chéng|검색 증강 생성(RAG)|검색증강생성|RAG
+知识蒸馏|知識蒸餾|zhī shí zhēng liú|지식 증류|지식증류|knowledge distillation
+注意力机制|注意力機制|zhù yì lì jī zhì|어텐션 메커니즘|주의력기제|attention
+= aiuse | 활용 분야 | 생활과 산업에서 쓰는 기술
+自然语言处理|自然語言處理|zì rán yǔ yán chǔ lǐ|자연어 처리(NLP)|자연어언처리|NLP
+计算机视觉|計算機視覺|jì suàn jī shì jué|컴퓨터 비전|계산기시각|computer vision
+图像识别|圖像識別|tú xiàng shí bié|이미지 인식|도상식별|image recognition
+语音识别|語音識別|yǔ yīn shí bié|음성 인식|어음식별|speech recognition
+语音助手|語音助手|yǔ yīn zhù shǒu|음성 비서|어음조수|voice assistant
+机器翻译|機器翻譯|jī qì fān yì|기계 번역|기기번역|machine translation
+推荐系统|推薦系統|tuī jiàn xì tǒng|추천 시스템|추천계통|recommender system
+自动驾驶|自動駕駛|zì dòng jià shǐ|자율 주행|자동가사|autonomous driving
+人形机器人|人形機器人|rén xíng jī qì rén|휴머노이드 로봇|인형기기인|humanoid robot
+具身智能|具身智能|jù shēn zhì néng|피지컬 AI, 체화 지능|구신지능|embodied AI
+深度伪造|深度偽造|shēn dù wěi zào|딥페이크|심도위조|deepfake
+自动化|自動化|zì dòng huà|자동화|자동화|automation
+

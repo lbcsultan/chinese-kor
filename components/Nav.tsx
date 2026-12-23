@@ -11,6 +11,7 @@ import { isDue, useNow, useProgress } from "@/lib/progress";
 const isActive = (path: string, href: string) => path === href || path.startsWith(href + "/");
 /** 묶음 안에서 지금 화면에 맞는 항목: 가장 길게 맞는 주소 (/typing/free 는 문장 연습이 아니라 자유 입력) */
 const activeItem = (path: string, items: MenuItem[]) =>
+  items.find((it) => it.also?.includes(path))?.href ??
   items.filter((it) => isActive(path, it.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 const groupOf = (path: string) => MENU.find((g) => isActive(path, g.href) || g.items.some((it) => isActive(path, it.href)));
 

@@ -3,6 +3,8 @@ export interface MenuItem {
   href: string;
   label: string;
   desc: string;
+  /** href 로는 알 수 없는, 이 항목에 속하는 화면 주소 */
+  also?: string[];
 }
 
 export interface MenuGroup {
@@ -39,6 +41,7 @@ export const MENU: MenuGroup[] = [
       { href: "/chars", label: "글자", desc: "자주 쓰는 간체자 3,000자" },
       { href: "/words", label: "급수별 단어", desc: "HSK 급수별 단어와 사자성어" },
       { href: "/topics", label: "분류별 단어", desc: "지명·인명·기관·상품·브랜드·가게·간판·표지판" },
+      { href: "/topics#tech", label: "전문용어", desc: "컴퓨터·개발·웹·IoT·정보보안·인공지능", also: ["it", "dev", "web", "iot", "security", "ai"].map((id) => `/topics/${id}`) },
     ],
   },
   {
