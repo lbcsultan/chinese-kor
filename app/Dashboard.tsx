@@ -53,7 +53,7 @@ export function Dashboard() {
       </div>
       <div className="grid grid-cols-3 gap-2 max-md:order-first md:grid-cols-1">
         <Link href="/study" className="flex flex-1 flex-col justify-center rounded-2xl bg-accent px-3 py-3 text-white">
-          <span className="text-lg font-bold leading-tight">오늘 학습</span>
+          <span className="text-lg font-bold leading-tight">배우기</span>
           <span className="break-keep text-sm leading-snug opacity-90">{DECK_LABEL[settings.studyDeck]} {pos === undefined ? "이어서" : `${Math.floor(pos / settings.studySize) + 1}번 뭉치부터`}</span>
         </Link>
         <Link href="/review" className="flex flex-1 flex-col justify-center rounded-2xl border border-line bg-card px-3 py-3">
@@ -61,7 +61,7 @@ export function Dashboard() {
           <span className="break-keep text-sm leading-snug text-ink-2">잊기 전에 다시 보기</span>
         </Link>
         <Link href="/typing" className="flex flex-1 flex-col justify-center rounded-2xl border border-line bg-card px-3 py-3">
-          <span className="text-lg font-bold leading-tight">문장 입력</span>
+          <span className="text-lg font-bold leading-tight">예문 입력</span>
           <span className="break-keep text-sm leading-snug text-ink-2">한글+성조 숫자로 문장 치기</span>
         </Link>
       </div>

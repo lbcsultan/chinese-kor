@@ -5,7 +5,7 @@ import { FourFacts } from "@/components/FourFacts";
 import { Pron } from "@/components/Pron";
 import { SpeakButton } from "@/components/ui";
 import { WordLinks } from "@/components/WordLinks";
-import { getChar, getPlaceNote, getWord, shortEn, words, wordsWithChar } from "@/lib/data";
+import { getChar, getWord, getWordTopics, shortEn, words, wordsWithChar } from "@/lib/data";
 
 // 자주 찾는 1급 단어만 미리 만들고, 나머지는 처음 열 때 만든다 (단어가 1만 개가 넘어서)
 export function generateStaticParams() {
@@ -34,9 +34,12 @@ async function WordDetail({ params }: { params: PageProps<"/words/[id]">["params
   const parts = [...new Set(w.s)].map(getChar).filter((c) => !!c);
   const eums = [...w.s].map((ch) => getChar(ch)?.hun[0]?.eum);
   const ko = w.sk || (eums.every(Boolean) ? eums.join("") : "");
-  const note = getPlaceNote(w.s);
+  const inTopics = getWordTopics(w.s);
+  const notes = [...new Set(inTopics.map((t) => t.note).filter(Boolean))];
   const related = [...new Set(parts.flatMap((c) => wordsWithChar(c.s, 5).map((x) => x.s)))].filter((s) => s !== w.s).slice(0, 9);
-  const back = note === undefined ? { href: "/words", label: "단어 목록" } : { href: "/places", label: "지명·나라" };
+  // 분류별 단어로 더한 이름은 그 분류로, 급수가 있는 단어는 급수별 목록으로 돌아간다
+  const home = inTopics.find((t) => t.id === "place" || w.lv > 7);
+  const back = home ? { href: `/topics/${home.id}`, label: home.title } : { href: "/words", label: "급수별 단어" };
 
   return (
     <div className="space-y-3">
@@ -49,8 +52,11 @@ async function WordDetail({ params }: { params: PageProps<"/words/[id]">["params
 
       <section className="space-y-1 rounded-xl border border-line bg-card px-4 py-3">
         <p className={`break-keep text-2xl font-semibold leading-snug ${w.ko ? "" : "text-ink-2"}`}>{w.ko || shortEn(w.en)}</p>
-        {note && <p className="break-keep text-lg leading-snug text-ink-2">{note}</p>}
-        {w.lv <= 7 && <p className="text-sm text-ink-2">HSK {w.lv === 7 ? "7~9" : w.lv}급</p>}
+        {notes.map((n) => <p key={n} className="break-keep text-lg leading-snug text-ink-2">{n}</p>)}
+        <p className="flex flex-wrap gap-x-3 text-sm text-ink-2">
+          {w.lv <= 7 && <span>HSK {w.lv === 7 ? "7~9" : w.lv}급</span>}
+          {inTopics.map((t) => <Link key={t.id} href={`/topics/${t.id}`} className="underline">{t.title}</Link>)}
+        </p>
       </section>
 
       <section className="space-y-2">

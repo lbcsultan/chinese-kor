@@ -42,13 +42,14 @@ function LearnDot({ k }: { k: string }) {
 
 // ---------- 글자 ----------
 
-function CharPreview({ c, data }: { c: CharLiteEx; data: LiteData }) {
+function CharPreview({ c, data, note }: { c: CharLiteEx; data: LiteData; note?: string }) {
   const own = data.wordMap.get(c.s);
   const ex = c.ex.map((id) => data.wordMap.get(id)).filter((w): w is WordLite => !!w);
   return (
     <div className="space-y-2">
       <FourFacts {...charFacts(c)} compact />
-      {own?.ko && !isEnglish(own.ko) && <p className="break-keep text-lg font-semibold leading-snug">{own.ko}</p>}
+      {note && <p className="break-keep text-lg font-semibold leading-snug">{note}</p>}
+      {!note && own?.ko && !isEnglish(own.ko) && <p className="break-keep text-lg font-semibold leading-snug">{own.ko}</p>}
       {ex.length > 0 && (
         <ul className="space-y-1">
           {ex.map((w) => (
@@ -68,12 +69,13 @@ function CharPreview({ c, data }: { c: CharLiteEx; data: LiteData }) {
   );
 }
 
-export function CharGrid({ list, data }: { list: CharLiteEx[]; data: LiteData }) {
+/** 글자 카드 격자. notes: 훈음 대신 보일 설명 (성씨, 문에 적힌 推·拉의 뜻 등) */
+export function CharGrid({ list, data, notes }: { list: CharLiteEx[]; data: LiteData; notes?: Map<string, string> }) {
   const stageOf = useTileStage();
   const items: PreviewItem[] = list.map((c) => ({
     key: c.s,
     href: `/chars/${c.s}`,
-    label: `${c.s} ${c.hun} ${c.eum}`,
+    label: `${c.s} ${notes?.get(c.s) ?? `${c.hun} ${c.eum}`}`,
     tile: (
       <>
         <LearnDot k={`c:${c.s}`} />
@@ -83,7 +85,7 @@ export function CharGrid({ list, data }: { list: CharLiteEx[]; data: LiteData })
         </span>
         <Pron py={[c.py]} tones={[c.tone]} forceStage={stageOf(`c:${c.s}`)} size="lg" />
         <span className="break-keep text-base leading-tight">
-          {c.hun} <b>{c.eum}</b>
+          {notes?.has(c.s) ? <b>{notes.get(c.s)!.split(" · ")[0]}</b> : <>{c.hun} <b>{c.eum}</b></>}
         </span>
       </>
     ),
@@ -91,7 +93,7 @@ export function CharGrid({ list, data }: { list: CharLiteEx[]; data: LiteData })
   return (
     <PreviewGrid
       items={items}
-      preview={(k) => <CharPreview c={data.charMap.get(k)!} data={data} />}
+      preview={(k) => <CharPreview c={data.charMap.get(k)!} data={data} note={notes?.get(k)} />}
       className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8"
     />
   );
@@ -109,7 +111,7 @@ function WordPreview({ w, data, note }: { w: WordLite; data: LiteData; note?: st
         <SpeakButton text={w.s} className="[[role=tooltip]_&]:hidden" />
       </div>
       {note && <p className="break-keep leading-snug text-ink-2">{note}</p>}
-      {!w.pl && (
+      {!w.tp?.some((t) => t === "place" || t === "person") && (
         <p className="flex flex-wrap gap-x-3 leading-snug">
           {parts.map((c) => (
             <span key={c.s}>

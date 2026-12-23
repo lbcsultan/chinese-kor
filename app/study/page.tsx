@@ -1,6 +1,6 @@
 import { StudySession } from "./StudySession";
 
-export const metadata = { title: "오늘 학습" };
+export const metadata = { title: "배우기" };
 
 export default function StudyPage() {
   return <StudySession />;

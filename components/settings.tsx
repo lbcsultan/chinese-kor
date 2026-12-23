@@ -26,9 +26,11 @@ export interface Settings {
   quizTyping: boolean;
   /** 자유 입력: 성조 숫자 없이 고르면 성조까지 친 모양을 알려 주기 */
   freeToneHint: boolean;
-  /** 오늘 학습: 고른 묶음, 한 뭉치의 개수, 묶음마다 지금 위치(몇 번째 항목부터인지) */
+  /** 배우기: 고른 묶음, 한 뭉치의 개수, 묶음마다 지금 위치(몇 번째 항목부터인지) */
   studyDeck: Deck;
   studySize: number;
+  /** 퀴즈 화면에서 고른 묶음 */
+  quizDeck: Deck;
   studyPos: Partial<Record<Deck, number>>;
 }
 
@@ -44,6 +46,7 @@ const DEFAULTS: Settings = {
   quizTyping: true,
   studyDeck: "chars",
   studySize: 5,
+  quizDeck: "chars",
   studyPos: {},
 };
 

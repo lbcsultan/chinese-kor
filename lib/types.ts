@@ -67,12 +67,22 @@ export interface WordLite {
   /** HSK 급수 (7: 7~9급, 9: HSK 목록 밖) */
   lv: number;
   fr: number;
-  /** 지명·나라 이름이면 1 */
-  pl?: 1;
+  /** 들어 있는 분류 (지명·인명·브랜드 등, data/topics.json 의 id) */
+  tp?: string[];
 }
 
-/** 지명·나라 묶음 (data/places.json) */
-export interface PlaceGroup {
+/** 분류별 단어 (data/topics.json): 지명·인명·기관 등 */
+export interface Topic {
+  id: string;
+  title: string;
+  desc: string;
+  /** 목록 카드에 크게 보일 글자 */
+  sample: string;
+  groups: TopicGroup[];
+}
+
+/** 분류 안의 묶음. 한 글자 항목은 글자 목록으로 이어진다 */
+export interface TopicGroup {
   id: string;
   title: string;
   desc: string;

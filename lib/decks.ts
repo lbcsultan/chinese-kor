@@ -1,14 +1,26 @@
 import type { LiteData } from "./lite";
 import type { WordLite } from "./types";
 
-/** 단어 묶음: 목록 화면의 탭과 오늘 학습에서 함께 쓴다 (한 글자 단어는 글자 목록에 있으므로 뺌) */
-export type WordDeck = "1" | "2" | "3" | "4" | "5" | "6" | "long" | "place";
+/** 분류별 단어의 id (data/topics.json, scripts/build-extra.ts) */
+export type TopicDeck = "place" | "person" | "org" | "product" | "brand" | "shop" | "signboard" | "sign";
+export type LevelDeck = "1" | "2" | "3" | "4" | "5" | "6" | "long";
+/** 단어 묶음: 목록 화면, 배우기, 퀴즈에서 함께 쓴다 (한 글자 단어는 글자 목록에 있으므로 뺌) */
+export type WordDeck = LevelDeck | TopicDeck;
 export type Deck = "chars" | WordDeck;
 
 export const DECK_LABEL: Record<Deck, string> = {
   chars: "글자", "1": "HSK 1급", "2": "HSK 2급", "3": "HSK 3급", "4": "HSK 4급", "5": "HSK 5급", "6": "HSK 6급",
-  long: "사자성어·긴 단어", place: "지명·나라",
+  long: "사자성어·긴 단어", place: "지명·나라", person: "인명", org: "주요 기관", product: "상품", brand: "주요 브랜드",
+  shop: "가게", signboard: "간판·안내문", sign: "표지판",
 };
+
+export const DECK_GROUPS: { label: string; decks: Deck[] }[] = [
+  { label: "글자", decks: ["chars"] },
+  { label: "급수별 단어", decks: ["1", "2", "3", "4", "5", "6", "long"] },
+  { label: "분류별 단어", decks: ["place", "person", "org", "product", "brand", "shop", "signboard", "sign"] },
+];
+
+const TOPICS = new Set<string>(DECK_GROUPS[2].decks);
 
 const len = (w: WordLite) => [...w.s].length;
 
@@ -17,12 +29,13 @@ export const listWords = (data: LiteData): WordLite[] => data.words.filter((w) =
 
 export function wordsOfDeck(data: LiteData, deck: WordDeck): WordLite[] {
   const all = listWords(data);
-  if (deck === "place") return all.filter((w) => w.pl);
-  if (deck === "long") return all.filter((w) => len(w) >= 4 && !w.pl);
+  if (TOPICS.has(deck)) return all.filter((w) => w.tp?.includes(deck));
+  // 분류별 단어로만 더한 긴 이름(회사·기관 등)은 뺀다
+  if (deck === "long") return all.filter((w) => len(w) >= 4 && !(w.tp && (w.lv === 9 || w.tp.includes("place"))));
   return all.filter((w) => w.lv === Number(deck));
 }
 
-/** 오늘 학습에서 배울 항목의 진도 키 ("c:学", "w:学生"), 배우는 순서대로. 한국어 뜻이 없는 단어는 뺀다 */
+/** 배우기에서 배울 항목의 진도 키 ("c:学", "w:学生"), 배우는 순서대로. 한국어 뜻이 없는 단어는 뺀다 */
 export function studyKeys(data: LiteData, deck: Deck): string[] {
   if (deck === "chars") return data.chars.map((c) => `c:${c.s}`);
   return wordsOfDeck(data, deck).filter((w) => !w.ko.startsWith("(영)")).map((w) => `w:${w.s}`);

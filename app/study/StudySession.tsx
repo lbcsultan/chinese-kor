@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { chip, DeckPicker } from "@/components/DeckPicker";
 import { CharCard, WordCard } from "@/components/Cards";
 import { QuizRunner } from "@/components/QuizRunner";
 import { useSettings } from "@/components/settings";
 import { useLite, type LiteData } from "@/lib/lite";
-import { DECK_LABEL, studyKeys, type Deck } from "@/lib/decks";
+import { studyKeys } from "@/lib/decks";
 import { markSeen, useProgress } from "@/lib/progress";
 import { randomCharQuestion, randomWordQuestion, shuffle, type Question, type QuizOptions } from "@/lib/quiz";
 import type { HangulStyle } from "@/lib/pinyin";
@@ -36,9 +37,7 @@ export function buildQuestions(data: LiteData, keys: string[], style: HangulStyl
   return shuffle(qs);
 }
 
-const DECKS: Deck[] = ["chars", "1", "2", "3", "long", "place"];
 const SIZES = [5, 10, 20];
-const chip = (on: boolean) => `rounded-full px-3.5 py-1.5 ${on ? "bg-ink text-paper" : "border border-line bg-card"}`;
 /** 글자·단어를 나란히 보여 줄 때, 길이에 맞는 글씨 크기 */
 const previewSize = (ids: string[]) => {
   const longest = Math.max(1, ...ids.map((x) => [...x].length));
@@ -90,14 +89,8 @@ export function StudySession() {
     const ids = current.map((k) => k.slice(2));
     return (
       <div className="mx-auto max-w-2xl space-y-3">
-        <h1 className="text-2xl font-bold">오늘 학습</h1>
-        <div className="flex flex-wrap gap-1.5">
-          {DECKS.map((d) => (
-            <button key={d} onClick={() => update({ studyDeck: d })} aria-pressed={deck === d} className={chip(deck === d)}>
-              {DECK_LABEL[d]}
-            </button>
-          ))}
-        </div>
+        <h1 className="text-2xl font-bold">배우기</h1>
+        <DeckPicker deck={deck} onPick={(d) => update({ studyDeck: d })} />
 
         <section className="space-y-3 rounded-2xl border border-line bg-card p-3 sm:p-4">
           <div className="flex items-center gap-1.5">

@@ -1,4 +1,4 @@
-/** 문장 풀이 예문 (Claude 초안, 사용자 검수 필요). ko는 화면에 보이지 않는 참고용 번역 */
+/** 문장 해석 예문 (Claude 초안, 사용자 검수 필요). ko는 예문을 골랐을 때 한국어 문장으로 보인다 */
 export interface ReaderExample {
   theme: string;
   zh: string;

@@ -3,60 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MENU, type MenuGroup, type MenuItem } from "@/lib/menu";
+import { useActiveInView } from "./useActiveInView";
 import { isDue, useNow, useProgress } from "@/lib/progress";
 
-type Item = { href: string; label: string };
-/** direct: 맨 위 메뉴에서 펼침 없이 바로 이동 (묶음 안 탭 줄은 그대로) */
-type Group = { key: "learn" | "typing" | "explore"; label: string; short: string; href: string; items: Item[]; direct?: boolean };
-
-/** 메뉴: 왼쪽 매일 하는 공부, 가운데 문장 입력, 오른쪽 설명·자료 */
-export const GROUPS: Group[] = [
-  {
-    key: "learn",
-    label: "배우기",
-    short: "배우기",
-    href: "/study",
-    items: [
-      { href: "/study", label: "오늘 학습" },
-      { href: "/review", label: "복습" },
-      { href: "/tones", label: "성조 훈련" },
-    ],
-  },
-  {
-    key: "typing",
-    label: "문장 입력",
-    short: "문장",
-    href: "/typing",
-    direct: true,
-    items: [
-      { href: "/typing", label: "문장 연습" },
-      { href: "/typing/free", label: "자유 입력" },
-      { href: "/reader", label: "문장 풀이" },
-    ],
-  },
-  {
-    key: "explore",
-    label: "알아보기",
-    short: "알아보기",
-    href: "/guide",
-    items: [
-      { href: "/guide", label: "기초 가이드" },
-      { href: "/chars", label: "글자 목록" },
-      { href: "/words", label: "단어 목록" },
-      { href: "/places", label: "지명·나라" },
-      { href: "/tricky", label: "헷갈리는 간체자" },
-      { href: "/collections", label: "한자 모음" },
-    ],
-  },
-];
 
 const isActive = (path: string, href: string) => path === href || path.startsWith(href + "/");
 /** 묶음 안에서 지금 화면에 맞는 항목: 가장 길게 맞는 주소 (/typing/free 는 문장 연습이 아니라 자유 입력) */
-const activeItem = (path: string, items: Item[]) =>
+const activeItem = (path: string, items: MenuItem[]) =>
   items.filter((it) => isActive(path, it.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
-const groupOf = (path: string) => GROUPS.find((g) => isActive(path, g.href) || g.items.some((it) => isActive(path, it.href)));
+const groupOf = (path: string) => MENU.find((g) => isActive(path, g.href) || g.items.some((it) => isActive(path, it.href)));
 
-/** 복습할 개수 (배우기 메뉴에 표시) */
+/** 복습할 개수 (학습 메뉴에 표시) */
 function useDueCount() {
   const progress = useProgress();
   const now = useNow();
@@ -76,12 +34,7 @@ export function Nav() {
   const path = usePathname();
   const group = groupOf(path);
   const due = useDueCount();
-  // 좁은 화면에서 지금 탭이 옆으로 가려지지 않게
-  const tabs = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = tabs.current?.querySelector<HTMLElement>("[aria-current]");
-    if (el && tabs.current) tabs.current.scrollLeft = el.offsetLeft - (tabs.current.clientWidth - el.offsetWidth) / 2;
-  }, [path]);
+  const tabs = useActiveInView<HTMLElement>(path);
 
   return (
     <header className="z-20 border-b md:sticky md:top-0 border-line bg-paper/90 backdrop-blur">
@@ -94,8 +47,8 @@ export function Nav() {
         </Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-1 text-sm md:flex">
-          {GROUPS.map((g) =>
-            g.items.length && !g.direct ? (
+          {MENU.map((g) =>
+            g.items.length > 1 ? (
               <Dropdown key={g.key} group={g} active={group?.key === g.key} path={path} due={g.key === "learn" ? due : 0} />
             ) : (
               <Link
@@ -119,7 +72,7 @@ export function Nav() {
         </Link>
       </div>
 
-      {group && group.items.length > 0 && (
+      {group && group.items.length > 1 && (
         <div className="border-t border-line/60">
           <nav ref={tabs} className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 py-1 text-sm [scrollbar-width:none]">
             {group.items.map((it) => (
@@ -140,7 +93,7 @@ export function Nav() {
   );
 }
 
-function Dropdown({ group, active, path, due }: { group: Group; active: boolean; path: string; due: number }) {
+function Dropdown({ group, active, path, due }: { group: MenuGroup; active: boolean; path: string; due: number }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -196,12 +149,12 @@ export function BottomTabs() {
 
   const tabs = [
     { key: "home", label: "홈", href: "/", active: path === "/", icon: <HomeIcon /> },
-    ...GROUPS.map((g) => ({
+    ...MENU.map((g) => ({
       key: g.key,
       label: g.short,
       href: g.href,
       active: group?.key === g.key,
-      icon: g.key === "learn" ? <BookIcon /> : g.key === "typing" ? <KeyboardIcon /> : <CompassIcon />,
+      icon: ICONS[g.key],
     })),
   ];
 
@@ -209,7 +162,7 @@ export function BottomTabs() {
     <>
       <div className="h-16 md:hidden" aria-hidden />
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-4">
+        <div className="mx-auto grid max-w-lg grid-cols-6">
           {tabs.map((t) => (
             <Link
               key={t.key}
@@ -231,6 +184,29 @@ export function BottomTabs() {
 
 const svg = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
+const ICONS: Record<MenuGroup["key"], React.ReactNode> = {
+  learn: <BookIcon />,
+  list: <ListIcon />,
+  typing: <KeyboardIcon />,
+  reader: <SpeechIcon />,
+  guide: <CompassIcon />,
+};
+
+function ListIcon() {
+  return (
+    <svg {...svg} aria-hidden>
+      <path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" />
+    </svg>
+  );
+}
+function SpeechIcon() {
+  return (
+    <svg {...svg} aria-hidden>
+      <path d="M21 14a3 3 0 0 1-3 3H9l-5 4V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3z" />
+      <path d="M8.5 8h8M8.5 12h5" />
+    </svg>
+  );
+}
 function GearIcon() {
   return (
     <svg {...svg} width={20} height={20} aria-hidden>

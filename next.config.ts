@@ -15,6 +15,16 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // 메뉴를 다섯 갈래로 다시 짜면서 옮긴 주소 (즐겨찾기·저장해 둔 화면용)
+  async redirects() {
+    return [
+      { source: "/places", destination: "/topics/place", permanent: false },
+      { source: "/tricky", destination: "/guide/tricky", permanent: false },
+      { source: "/collections", destination: "/guide", permanent: false },
+      { source: "/collections/china-only", destination: "/guide/unfamiliar", permanent: false },
+      { source: "/collections/sound", destination: "/guide/sound", permanent: false },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

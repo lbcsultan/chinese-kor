@@ -1,18 +1,22 @@
 import "server-only";
 import charsJson from "@/data/chars.json";
 import wordsJson from "@/data/words.json";
-import placesJson from "@/data/places.json";
+import topicsJson from "@/data/topics.json";
 import sentencesJson from "@/data/sentences.json";
 import type { Sentence } from "./sentences";
-import type { CharEntry, PlaceGroup, WordEntry } from "./types";
+import type { CharEntry, Topic, WordEntry } from "./types";
 
 export const chars = charsJson as unknown as CharEntry[];
 export const words = wordsJson as unknown as WordEntry[];
 
-/** 지명·나라 (scripts/build-extra.ts 가 content/words/places.txt 로 만듦) */
-export const places = placesJson as PlaceGroup[];
-const placeNotes = new Map(places.flatMap((g) => g.items.map((i) => [i.s, i.note] as const)));
-export const getPlaceNote = (s: string) => placeNotes.get(s);
+/** 분류별 단어 (scripts/build-extra.ts 가 content/words/places.txt, topics.txt 로 만듦) */
+export const topics = topicsJson as Topic[];
+export const getTopic = (id: string) => topics.find((t) => t.id === id);
+/** 단어가 들어 있는 분류와 메모 */
+const wordTopics = new Map<string, { id: string; title: string; note: string }[]>();
+for (const t of topics)
+  for (const i of t.groups.flatMap((g) => g.items)) wordTopics.set(i.s, [...(wordTopics.get(i.s) ?? []), { id: t.id, title: t.title, note: i.note }]);
+export const getWordTopics = (s: string) => wordTopics.get(s) ?? [];
 
 const charMap = new Map(chars.map((c) => [c.s, c]));
 const wordMap = new Map(words.map((w) => [w.s, w]));

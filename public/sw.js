@@ -4,14 +4,14 @@
  * - /data: 저장한 것을 바로 쓰고 뒤에서 새로 받아 둠
  * - /audio: 처음 들을 때 받아서 저장, 다음부터는 저장한 것으로 (전체 76MB를 미리 받지 않음)
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES = `pages-${VERSION}`;
 const STATIC = `static-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const AUDIO = "audio-v1"; // 녹음은 앱을 고쳐도 그대로 쓸 수 있게 따로 둔다
 const KEEP = [PAGES, STATIC, DATA, AUDIO];
 
-const PRECACHE_PAGES = ["/", "/study", "/review", "/typing", "/typing/free", "/reader", "/tones", "/chars", "/words", "/places", "/collections", "/guide", "/settings"];
+const PRECACHE_PAGES = ["/", "/study", "/review", "/quiz", "/tones", "/chars", "/words", "/topics", "/typing", "/typing/free", "/reader", "/guide", "/guide/tricky", "/guide/unfamiliar", "/guide/sound", "/settings"];
 // ime.json: 자유 입력 사전 (gzip 약 460 KB). 여행 중처럼 인터넷이 안 될 때도 처음부터 쓰도록 미리 받는다
 const PRECACHE_DATA = ["/data/chars-lite.json", "/data/words-lite.json", "/data/audio.json", "/data/ime.json"];
 

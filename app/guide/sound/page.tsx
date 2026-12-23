@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { CharSetQuiz } from "@/components/CharSetQuiz";
 import { SOUND_GROUPS } from "@/content/sound-chars";
-import { CharTile } from "../CharTile";
+import { CharTile } from "@/components/CharTile";
+import { GuideHeader, GuidePager } from "@/components/GuideNav";
 
 export const metadata = { title: "소리를 적는 한자" };
 
@@ -10,10 +10,7 @@ export default function SoundCharsPage() {
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <p className="text-sm text-ink-3">
-          <Link href="/collections" className="hover:underline">← 한자 모음</Link>
-        </p>
-        <h1 className="text-2xl font-bold">소리를 적는 한자</h1>
+        <GuideHeader href="/guide/sound" />
         <p className="text-ink-2">
           한자는 보통 뜻을 나타내지만, 중국어에는 <b>소리만</b> 적으려고 만든 글자나 소리만 빌려 쓰는 글자가 많아요. 말투를 나타내는 吗·呢·吧,
           커피의 咖啡, 산소의 氧 같은 글자예요. 한국 한자 뜻으로 풀면 엉뚱해지니 &quot;이건 소리구나&quot; 하고 알아보는 게 중요해요.
@@ -43,6 +40,7 @@ export default function SoundCharsPage() {
           </ul>
         </section>
       ))}
+      <GuidePager href="/guide/sound" />
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Pron } from "@/components/Pron";
+import { SOUND_CHARS } from "@/content/sound-chars";
 import { chars, getWord } from "@/lib/data";
+import { GuideHeader, GuidePager } from "@/components/GuideNav";
 import { TrickyQuiz } from "./TrickyQuiz";
 
 export const metadata = { title: "헷갈리는 간체자" };
@@ -53,15 +55,16 @@ return (
 }
 
 export default function TrickyPage() {
-  const merged = chars.filter((c) => c.st === "homophone-merge" && c.tier <= 2);
-  const swapped = chars.filter((c) => c.st === "phonetic-swap" && c.tier <= 2);
+  const merged = chars.filter((c) => c.st === "homophone-merge" && c.tier <= 2 && !SOUND_CHARS.has(c.s));
+  const swapped = chars.filter((c) => c.st === "phonetic-swap" && c.tier <= 2 && !SOUND_CHARS.has(c.s));
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">정자로 짐작하기 어려운 간체자</h1>
+      <div className="space-y-2">
+        <GuideHeader href="/guide/tricky" />
         <p className="text-ink-2">
-          한자를 알아도 헷갈리는 글자들이에요. 자주 쓰는 2,500자 안에서 골랐어요. 합쳐진 글자는 단어 속에서 어떤 정자인지 함께 익히세요.
+          한자를 알아도 정자로 짐작하기 어려운 글자들이에요. 자주 쓰는 2,500자 안에서 골랐어요. 합쳐진 글자는 단어마다 원래 정자가 다르니
+          <b> 단어로</b> 익히세요. 이렇게 바뀐 까닭은 <Link href="/guide/simplified" className="underline">간체자는 어떻게 만들어졌나</Link>에 있어요.
         </p>
       </div>
       <TrickyQuiz
@@ -78,6 +81,7 @@ export default function TrickyPage() {
         desc="글자의 소리를 나타내는 부분을 더 간단한, 소리가 비슷한 글자로 바꿨어요. 認 → 认 (忍 rěn → 人 rén)처럼요."
         list={swapped}
       />
+      <GuidePager href="/guide/tricky" />
     </div>
   );
 }

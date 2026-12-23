@@ -150,3 +150,6 @@ export const SOUND_GROUPS: SoundGroup[] = [
     ],
   },
 ];
+
+/** 다른 모음에서 겹치지 않게 뺄 때 쓴다 */
+export const SOUND_CHARS = new Set(SOUND_GROUPS.flatMap((g) => g.items.map((i) => i.s)));

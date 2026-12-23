@@ -395,9 +395,9 @@ export const GUIDE: GuidePage[] = [
           ]}
         />
         <P>
-          6번과 9번 글자는 <Link href="/tricky" className="underline">헷갈리는 간체자</Link>에 모두 모아 두었어요. 정자 맞히기 퀴즈도 풀 수 있어요.
-          간화와는 상관없이 중국어에서만 많이 쓰는 글자는 <Link href="/collections/china-only" className="underline">낯선 상용자 모음</Link>과{" "}
-          <Link href="/collections/sound" className="underline">소리를 적는 한자</Link>에서 볼 수 있어요.
+          6번과 9번 글자는 <Link href="/guide/tricky" className="underline">헷갈리는 간체자</Link>에 모두 모아 두었어요. 정자 맞히기 퀴즈도 풀 수 있어요.
+          간화와는 상관없이 중국어에서만 많이 쓰는 글자는 <Link href="/guide/unfamiliar" className="underline">낯선 한자</Link>과{" "}
+          <Link href="/guide/sound" className="underline">소리를 적는 한자</Link>에서 볼 수 있어요.
         </P>
         <Check
           items={[
@@ -407,31 +407,6 @@ export const GUIDE: GuidePage[] = [
             { q: "发는 어떤 정자를 합친 글자?", choices: ["發·髮", "後·后", "乾·幹"], answer: 0 },
           ]}
         />
-      </>
-    ),
-  },
-  {
-    slug: "tricky",
-    title: "정자로 짐작하기 어려운 간체자",
-    summary: "합쳐진 글자는 단어 속에서 구분해요",
-    Body: () => (
-      <>
-        <P>
-          한 간체자가 여러 정자를 대신하면, 단어마다 원래 어떤 정자였는지 달라져요. 그래서 이런 글자는 <b>단어 단위</b>로 익히는 게 좋아요.
-        </P>
-        <Table
-          head={["간체", "단어 (정자)", "뜻"]}
-          rows={[
-            [<Z key="a">发</Z>, <span key="b"><Z>头发</Z> <K>頭髮</K> / <Z>发展</Z> <K>發展</K></span>, "머리카락 / 발전"],
-            [<Z key="a">后</Z>, <span key="b"><Z>以后</Z> <K>以後</K> / <Z>皇后</Z> <K>皇后</K></span>, "이후 / 황후"],
-            [<Z key="a">面</Z>, <span key="b"><Z>面条</Z> <K>麵條</K> / <Z>见面</Z> <K>見面</K></span>, "국수 / 만나다"],
-            [<Z key="a">干</Z>, <span key="b"><Z>干净</Z> <K>乾淨</K> / <Z>干部</Z> <K>幹部</K></span>, "깨끗하다 / 간부"],
-            [<Z key="a">只</Z>, <span key="b"><Z>只有</Z> <K>只有</K> / <Z>一只</Z> <K>一隻</K></span>, "~해야만 / 한 마리"],
-          ]}
-        />
-        <P>
-          이 앱의 단어 화면은 단어마다 알맞은 정자를 보여 줘요. <Link href="/tricky" className="underline">헷갈리는 간체자 모음</Link>에서 정자 맞히기 퀴즈도 풀어 보세요.
-        </P>
       </>
     ),
   },
@@ -485,7 +460,7 @@ export const GUIDE: GuidePage[] = [
           ]}
         />
         <P>
-          단어 화면의 &quot;한국 한자어와 같은 단어만&quot; 필터로 아는 한자어부터 빠르게 늘려 보세요. 단, 한국 한자음은 참고일 뿐이니 뜻은
+          아는 한자어부터 빠르게 늘려 보세요. 단, 단어 화면에 함께 나오는 한국 한자음은 참고일 뿐이니 뜻은
           꼭 확인하세요.
         </P>
         <Check

@@ -62,7 +62,12 @@ const glossOf = (t: ReaderToken) => t.ko ?? t.parts?.map((p) => `${p.s} ${p.ko ?
 
 const THEMES =[...new Set(READER_EXAMPLES.map((ex) => ex.theme))];
 
-export function Reader() {
+/** 문장 비교용: 띄어쓰기와 문장 부호를 뺀다 */
+const bare = (zh: string) => zh.replace(/[\s\p{P}]/gu, "");
+const papago = (zh: string) => `https://papago.naver.com/?sk=zh-CN&tk=ko&st=${encodeURIComponent(zh)}`;
+
+/** known: 한국어 번역이 있는 예문 [중국어, 한국어] */
+export function Reader({ known }: { known: [string, string][] }) {
   const { settings } = useSettings();
   const lite = useLite();
   const { engine, error, retry } = useEngine();
@@ -88,6 +93,10 @@ export function Reader() {
       return null;
     }
   }, [engine, maps, text]);
+
+  // 앱에 있는 예문이면 준비해 둔 한국어 문장을 보여 준다
+  const korean = useMemo(() => new Map([...known, ...READER_EXAMPLES.map((ex) => [ex.zh, ex.ko] as const)].map(([zh, ko]) => [bare(zh), ko])), [known]);
+  const translated = korean.get(bare(text));
 
   const stage = settings.stage === "auto" ? 1 : settings.stage;
   const wordTokens = tokens?.filter((t) => t.py) ?? [];
@@ -208,6 +217,18 @@ export function Reader() {
             </div>
           </section>
 
+          <section className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-card px-4 py-3">
+            {translated && <p className="min-w-60 flex-1 break-keep text-xl font-semibold leading-snug">{translated}</p>}
+            <a
+              href={papago(text.trim())}
+              target="_blank"
+              rel="noreferrer"
+              className={`rounded-full border border-line px-4 py-2 hover:border-ink ${translated ? "text-sm" : "w-full text-center font-semibold"}`}
+            >
+              {translated ? "파파고로도 보기 ↗" : "문장 전체를 파파고에서 한국어로 보기 ↗"}
+            </a>
+          </section>
+
           {/* 단어별 뜻 */}
           <section className="rounded-2xl border border-line bg-card">
             <h2 className="border-b border-line px-5 py-3 font-semibold">단어별 뜻</h2>
@@ -247,7 +268,7 @@ export function Reader() {
 
           <p className="text-xs leading-relaxed text-ink-3">
             병음은 문맥으로 자동으로 고른 것이라 여러 음이 있는 글자(行·还·得 등)는 틀릴 수 있어요. 단어 뜻은 HSK 단어 목록의 뜻이고, 목록에
-            없는 단어는 글자마다 훈음을 보여 줘요. 문장 전체 번역은 하지 않아요.
+            없는 단어는 글자마다 훈음을 보여 줘요. 파파고 버튼을 누르면 넣은 문장이 네이버 파파고로 전달돼요.
           </p>
         </>
       )}

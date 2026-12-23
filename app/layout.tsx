@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SettingsProvider>
           <Nav />
           <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-3 sm:px-4">{children}</main>
-          <footer className="border-t border-line py-3 text-center text-xs text-ink-3">
+          <footer className="border-t border-line px-4 py-3 text-center text-xs text-ink-3">
             <p>
               데이터 출처: HSK 3.0 목록, Unicode Unihan, libhangul 한자 사전, wordfreq, CC-CEDICT, audio-cmn 녹음 ·{" "}
               <Link href="/about" className="underline">
