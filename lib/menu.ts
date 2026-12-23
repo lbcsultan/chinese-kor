@@ -58,7 +58,7 @@ export const MENU: MenuGroup[] = [
     short: "해석",
     desc: "모르는 중국어 문장을 풀어 봐요",
     href: "/reader",
-    items: [{ href: "/reader", label: "문장 해석", desc: "문장을 넣으면 단어마다 발음과 뜻 보기" }],
+    items: [{ href: "/reader", label: "문장 해석", desc: "문장을 넣으면 발음과 한국어 어순 풀이 보기" }],
   },
   {
     key: "guide",

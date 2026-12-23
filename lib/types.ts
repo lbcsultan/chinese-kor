@@ -69,6 +69,8 @@ export interface WordLite {
   fr: number;
   /** 들어 있는 분류 (지명·인명·브랜드 등, data/topics.json 의 id) */
   tp?: string[];
+  /** 형용사 (해석 화면의 어순 풀이에서 활용을 고를 때 씀) */
+  a?: 1;
 }
 
 /** 분류별 단어 (data/topics.json): 지명·인명·기관 등 */

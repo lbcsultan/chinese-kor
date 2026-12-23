@@ -123,6 +123,7 @@ const lite = words
   .filter((w) => w.lv <= 6 || w.lv === LV_EXTRA || exIds.has(w.id) || [...w.s].length >= 4 || topicsOf.has(w.s))
   .map((w) => ({
     s: w.s, t: w.t, py: w.py, spoken: w.spoken, ko: w.ko || shortEn(w.en), sk: w.sk, lv: w.lv, fr: w.fr,
+    ...(w.pos?.startsWith("Adj") ? { a: 1 } : {}),
     ...(topicsOf.has(w.s) ? { tp: topicsOf.get(w.s) } : {}),
   }));
 fs.writeFileSync(file("public/data/words-lite.json"), JSON.stringify(lite));

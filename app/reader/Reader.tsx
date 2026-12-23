@@ -7,6 +7,7 @@ import type { ImeTuple } from "@/lib/ime";
 import { useLite } from "@/lib/lite";
 import { parseSyllable, type Tone } from "@/lib/pinyin";
 import { READER_EXAMPLES } from "@/lib/reader-examples";
+import { koreanOrder } from "@/lib/ko-order";
 import { analyze, makeReaderDict, type ReaderChar, type ReaderDict, type ReaderToken, type ReaderWord } from "@/lib/reader";
 import { isHanzi } from "@/lib/sentences";
 
@@ -66,6 +67,19 @@ const THEMES =[...new Set(READER_EXAMPLES.map((ex) => ex.theme))];
 const bare = (zh: string) => zh.replace(/[\s\p{P}]/gu, "");
 const papago = (zh: string) => `https://papago.naver.com/?sk=zh-CN&tk=ko&st=${encodeURIComponent(zh)}`;
 
+/** 토큰을 문장(。？！ 줄바꿈)마다 나눈다. i 는 전체에서의 자리 */
+function bySentence(tokens: ReaderToken[]): { t: ReaderToken; i: number }[][] {
+  const out: { t: ReaderToken; i: number }[][] = [[]];
+  tokens.forEach((t, i) => {
+    const last = out[out.length - 1];
+    // 문장 끝 부호 뒤의 닫는 따옴표까지는 같은 문장
+    const ended = last.length > 0 && !last[last.length - 1].t.py && /[。？！?!…]/.test(last.map((x) => x.t.s).slice(-2).join(""));
+    if (ended && t.py) out.push([{ t, i }]);
+    else last.push({ t, i });
+  });
+  return out.filter((s) => s.some((x) => x.t.py));
+}
+
 /** known: 한국어 번역이 있는 예문 [중국어, 한국어] */
 export function Reader({ known }: { known: [string, string][] }) {
   const { settings } = useSettings();
@@ -79,7 +93,7 @@ export function Reader({ known }: { known: [string, string][] }) {
     if (!lite) return null;
     const words = new Map<string, ReaderWord>(lite.words.map((w) => [w.s, { py: w.py, ko: w.ko }]));
     const chars = new Map<string, ReaderChar>(lite.chars.map((c) => [c.s, { hunEum: c.hun && c.eum ? `${c.hun} ${c.eum}` : undefined }]));
-    return { words, chars };
+    return { words, chars, adj: new Set(lite.words.filter((w) => w.a).map((w) => w.s)) };
   }, [lite]);
 
   const tokens = useMemo<ReaderToken[] | null>(() => {
@@ -93,6 +107,19 @@ export function Reader({ known }: { known: [string, string][] }) {
       return null;
     }
   }, [engine, maps, text]);
+
+  // 문장마다 단어 뜻을 한국어 어순으로 늘어놓은 풀이
+  const lines = useMemo(() => {
+    if (!tokens || !engine || !maps) return [];
+    const look = (s: string) => ({ ko: maps.words.get(s)?.ko || engine.dict.ko.get(s), adj: maps.adj.has(s) });
+    return bySentence(tokens).map((items) => ({
+      items,
+      ko: koreanOrder(
+        items.map(({ t }) => ({ s: t.s, ko: t.ko, punct: !t.py && !/[\p{L}\p{N}]/u.test(t.s) })),
+        look,
+      ),
+    }));
+  }, [tokens, engine, maps]);
 
   // 앱에 있는 예문이면 준비해 둔 한국어 문장을 보여 준다
   const korean = useMemo(() => new Map([...known, ...READER_EXAMPLES.map((ex) => [ex.zh, ex.ko] as const)].map(([zh, ko]) => [bare(zh), ko])), [known]);
@@ -175,50 +202,75 @@ export function Reader({ known }: { known: [string, string][] }) {
 
       {tokens && wordTokens.length > 0 && (
         <>
-          {/* 문장 전체: 단어마다 한자 + 발음 */}
-          <section className="space-y-4 rounded-2xl border border-line bg-card p-3 sm:p-4">
-            <div className="flex flex-wrap items-end gap-x-1.5 gap-y-11 pt-10" lang="zh-CN">
-              {tokens.map((t, i) => {
-                if (!t.py)
-                  return (
-                    <span key={i} className="hanzi self-start text-2xl text-ink-3 sm:text-3xl">
-                      {t.s}
-                    </span>
-                  );
-                const gloss = glossOf(t);
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setTip(i)}
-                    onMouseEnter={() => setTip(i)}
-                    onFocus={() => setTip(i)}
-                    onMouseLeave={() => setTip(null)}
-                    onBlur={() => setTip(null)}
-                    aria-label={gloss ? `${t.s}: ${gloss}` : t.s}
-                    className="group relative flex flex-col items-center rounded-lg border-b-4 border-transparent px-1 pt-1 pb-1 hover:border-line"
-                  >
-                    <span className="hanzi text-3xl leading-tight sm:text-4xl">{t.s}</span>
-                    <span lang="ko">
-                      <Pron py={t.py} tones={tonesOf(t.py)} forceStage={stage} />
-                    </span>
-                    {gloss && (
-                      <span
-                        lang="ko"
-                        role="tooltip"
-                        className={`pointer-events-none absolute bottom-full left-1/2 z-20 mb-0.5 w-max max-w-[min(18rem,80vw)] -translate-x-1/2 break-keep rounded-lg bg-ink px-3 py-1 text-center text-lg leading-tight font-semibold text-paper shadow-lg [.group:hover_&]:block ${tip === i ? "block" : "hidden"}`}
+          {/* 문장마다: 중국어 → 발음 → 한국어 어순 풀이 */}
+          <section className="divide-y divide-line rounded-2xl border border-line bg-card">
+            {lines.map(({ items, ko }, n) => (
+              <div key={n} className="space-y-3 p-3 sm:p-4">
+                <div className="flex flex-wrap items-end gap-x-1.5 gap-y-11 pt-10" lang="zh-CN">
+                  {items.map(({ t, i }, k) => {
+                    // 단어 바로 뒤의 문장 부호는 단어에 붙여서 혼자 다음 줄로 넘어가지 않게 한다
+                    if (!t.py && k > 0 && items[k - 1].t.py) return null;
+                    const mark = t.py && items[k + 1] && !items[k + 1].t.py ? items[k + 1].t.s : "";
+                    if (!t.py)
+                      return (
+                        <span key={i} className="hanzi self-start text-2xl text-ink-3 sm:text-3xl">
+                          {t.s}
+                        </span>
+                      );
+                    const gloss = glossOf(t);
+                    const word = (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setTip(i)}
+                        onMouseEnter={() => setTip(i)}
+                        onFocus={() => setTip(i)}
+                        onMouseLeave={() => setTip(null)}
+                        onBlur={() => setTip(null)}
+                        aria-label={gloss ? `${t.s}: ${gloss}` : t.s}
+                        className="group relative flex flex-col items-center rounded-lg border-b-4 border-transparent px-1 pt-1 pb-1 hover:border-line"
                       >
-                        {gloss}
+                        <span className="hanzi text-3xl leading-tight sm:text-4xl">{t.s}</span>
+                        <span lang="ko">
+                          <Pron py={t.py} tones={tonesOf(t.py)} forceStage={stage} />
+                        </span>
+                        {gloss && (
+                          <span
+                            lang="ko"
+                            role="tooltip"
+                            className={`pointer-events-none absolute bottom-full left-1/2 z-20 mb-0.5 w-max max-w-[min(18rem,80vw)] -translate-x-1/2 break-keep rounded-lg bg-ink px-3 py-1 text-center text-lg leading-tight font-semibold text-paper shadow-lg [.group:hover_&]:block ${tip === i ? "block" : "hidden"}`}
+                          >
+                            {gloss}
+                          </span>
+                        )}
+                      </button>
+                    );
+                    if (!mark) return word;
+                    return (
+                      <span key={i} className="flex">
+                        {word}
+                        <span className="hanzi pt-1 text-2xl text-ink-3 sm:text-3xl">{mark}</span>
                       </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                </div>
+                {ko && (
+                  <div className="rounded-xl bg-line/40 px-3 py-2">
+                    <p className="text-sm text-ink-3">한국어 어순 풀이</p>
+                    <p className="break-keep text-xl leading-snug font-semibold sm:text-2xl">{ko}</p>
+                  </div>
+                )}
+              </div>
+            ))}
           </section>
 
           <section className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-card px-4 py-3">
-            {translated && <p className="min-w-60 flex-1 break-keep text-xl font-semibold leading-snug">{translated}</p>}
+            {translated && (
+              <p className="min-w-60 flex-1 break-keep text-lg leading-snug">
+                <span className="mr-2 text-sm text-ink-3">자연스러운 번역</span>
+                {translated}
+              </p>
+            )}
             <a
               href={papago(text.trim())}
               target="_blank"
@@ -267,7 +319,8 @@ export function Reader({ known }: { known: [string, string][] }) {
           </section>
 
           <p className="text-xs leading-relaxed text-ink-3">
-            병음은 문맥으로 자동으로 고른 것이라 여러 음이 있는 글자(行·还·得 등)는 틀릴 수 있어요. 단어 뜻은 HSK 단어 목록의 뜻이고, 목록에
+            한국어 어순 풀이는 단어 뜻을 한국어 순서로 늘어놓은 것이라 정확한 번역이 아니에요. 긴 문장이나 뜻이 여러 개인 단어는 어색하거나 틀릴 수
+            있어요. 병음은 문맥으로 자동으로 고른 것이라 여러 음이 있는 글자(行·还·得 등)는 틀릴 수 있어요. 단어 뜻은 HSK 단어 목록의 뜻이고, 목록에
             없는 단어는 글자마다 훈음을 보여 줘요. 파파고 버튼을 누르면 넣은 문장이 네이버 파파고로 전달돼요.
           </p>
         </>
