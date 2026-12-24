@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { pinyin } from "pinyin-pro";
 import { adnominal, conditional, eo, josa, past, polite } from "./ko-conj.ts";
-import { koreanOrder } from "./ko-order.ts";
+import { koreanOrder, unknownWords } from "./ko-order.ts";
 import { analyze, makeReaderDict, type ReaderWord } from "./reader.ts";
 
 describe("한국어 활용", () => {
@@ -31,12 +31,16 @@ describe("koreanOrder (실제 사전)", () => {
   const lite: { s: string; py: string[]; ko: string; a?: 1 }[] = read("../public/data/words-lite.json");
   const words = new Map<string, ReaderWord>(lite.map((w) => [w.s, { py: w.py, ko: w.ko }]));
   const adj = new Set(lite.filter((w) => w.a).map((w) => w.s));
-  const look = (s: string) => ({ ko: words.get(s)?.ko || dict.ko.get(s), adj: adj.has(s) });
-  const run = (zh: string) => {
+  const look = (s: string) => {
+    const ko = words.get(s)?.ko || dict.ko.get(s);
+    return { ko, adj: adj.has(s), known: words.has(s) || ([...s].length > 1 && !!ko && !ko.startsWith("(영)")) };
+  };
+  const read1 = (zh: string) => {
     const all = pinyin(zh, { type: "all", toneSandhi: false }) as { pinyin: string; isZh: boolean }[];
     const tokens = analyze(zh, all.filter((x) => x.isZh).map((x) => x.pinyin), dict, words, new Map());
-    return koreanOrder(tokens.map((t) => ({ s: t.s, ko: t.ko, punct: !t.py })), look);
+    return tokens.map((t) => ({ s: t.s, ko: t.ko, punct: !t.py }));
   };
+  const run = (zh: string) => koreanOrder(read1(zh), look);
   const cases: [string, string][] = [
     ["我在学校学习汉语。", "나는 학교에서 중국어를 공부해요."],
     ["我想去银行取钱。", "나는 은행에 가서 돈을 찾고 싶어요."],
@@ -50,6 +54,11 @@ describe("koreanOrder (실제 사전)", () => {
     ["我从来没去过日本。", "나는 지금까지 일본에 간 적이 없어요."],
   ];
   for (const [zh, ko] of cases) it(zh, () => assert.equal(run(zh), ko));
+
+  it("뜻을 모르는 단어를 알려 준다", () => {
+    assert.deepEqual(unknownWords(read1("我每天去学校，看了一个电影。"), look), []);
+    assert.deepEqual(unknownWords(read1("我昨天吃了螺蛳粉。"), look), ["螺蛳粉"]);
+  });
 
   it("어떤 순서로 섞여 있어도 오류 없이 글자를 돌려준다", () => {
     const all = (read("../data/sentences.json") as { tokens: { s: string; py: string[] }[] }[]).flatMap((s) => s.tokens);

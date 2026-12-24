@@ -15,7 +15,7 @@ export interface OrderToken {
 }
 
 /** 단어 뜻 찾기: 뜻이 없는 토큰(不能, 一个)을 나눌 때 쓴다 */
-export type Lookup = (s: string) => { ko?: string; adj?: boolean } | undefined;
+export type Lookup = (s: string) => { ko?: string; adj?: boolean; /** 단어 목록에 뜻이 있음 (글자 훈음만 아는 것은 아님) */ known?: boolean } | undefined;
 
 type Cat =
   | "N" | "PRON" | "T" | "DEM" | "NUM" | "M" // 이름말
@@ -146,7 +146,8 @@ const MERGE = new Set("低收入 好喝 好听 好玩 好看 约好 弄坏 什�
 const CANT = "\u0000";
 
 /** 토큰 준비: 뜻이 없는 여러 글자는 뜻을 아는 조각으로 나눈다 */
-function prepare(input: OrderToken[], look: Lookup): Tok[] {
+function prepare(input: OrderToken[], look: Lookup, onUnknown?: (s: string) => void): Tok[] {
+  const strange = (s: string) => /\p{Script=Han}/u.test(s) && !LEX[s] && classify(s, undefined, false)?.cat !== "NUM" && !look(s)?.known;
   const out: Tok[] = [];
   // 나뉘어 있어도 한 낱말로 아는 말은 붙인다: 睡 懒 觉
   const tokens: OrderToken[] = [];
@@ -202,10 +203,12 @@ function prepare(input: OrderToken[], look: Lookup): Tok[] {
     }
     const known = classify(t.s, t.ko, !!look(t.s)?.adj);
     if (known) {
+      if (strange(t.s)) onUnknown?.(t.s);
       out.push(known);
       continue;
     }
     const hz = [...t.s];
+    const from = out.length;
     // 看看, 试试: 한 번만
     if (hz.length === 2 && hz[0] === hz[1] && LEX[hz[0]]?.[0] === "V") {
       out.push({ s: hz[0], cat: "V", ko: LEX[hz[0]][1] }, { s: "一下", cat: "SOFT", ko: "좀" });
@@ -228,6 +231,7 @@ function prepare(input: OrderToken[], look: Lookup): Tok[] {
       out.push(hit);
       i += n;
     }
+    if (out.slice(from).some((x) => strange(x.s))) onUnknown?.(t.s);
   }
   // 两 个 小时: 个 는 뺀다. 差 五 分 八 点 → 8시 5분 전
   for (let i = 0; i + 1 < out.length; i++) {
@@ -1095,6 +1099,18 @@ function frames(ts: Tok[]): Tok[] {
 }
 
 const copula = (n: string) => n + (batchim(n) > 0 ? "이에요" : "예요");
+
+/** 뜻을 몰라서 풀이가 틀리기 쉬운 단어 (이름, 새말, 전문어 등) */
+export function unknownWords(tokens: OrderToken[], look: Lookup): string[] {
+  const text = tokens.map((t) => t.s).join("");
+  const out: string[] = [];
+  prepare(tokens.filter((t) => !t.punct), look, (s) => {
+    // 잇달아 나온 모르는 글자는 한 단어로 본다: 螺 蛳 粉 → 螺蛳粉
+    if (out.length && text.includes(out[out.length - 1] + s)) out[out.length - 1] += s;
+    else out.push(s);
+  });
+  return [...new Set(out)];
+}
 
 /** 문장 전체를 한국어 어순으로. 한자가 하나도 없으면 빈 글자 */
 export function koreanOrder(tokens: OrderToken[], look: Lookup): string {

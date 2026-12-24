@@ -7,7 +7,7 @@ import type { ImeTuple } from "@/lib/ime";
 import { useLite } from "@/lib/lite";
 import { parseSyllable, type Tone } from "@/lib/pinyin";
 import { READER_EXAMPLES } from "@/lib/reader-examples";
-import { koreanOrder } from "@/lib/ko-order";
+import { koreanOrder, unknownWords } from "@/lib/ko-order";
 import { analyze, makeReaderDict, type ReaderChar, type ReaderDict, type ReaderToken, type ReaderWord } from "@/lib/reader";
 import { isHanzi } from "@/lib/sentences";
 
@@ -65,7 +65,13 @@ const THEMES =[...new Set(READER_EXAMPLES.map((ex) => ex.theme))];
 
 /** 문장 비교용: 띄어쓰기와 문장 부호를 뺀다 */
 const bare = (zh: string) => zh.replace(/[\s\p{P}]/gu, "");
-const papago = (zh: string) => `https://papago.naver.com/?sk=zh-CN&tk=ko&st=${encodeURIComponent(zh)}`;
+/** 문장을 넘겨서 여는 번역 사이트 */
+const TRANSLATORS = [
+  { label: "파파고", url: (zh: string) => `https://papago.naver.com/?sk=zh-CN&tk=ko&st=${encodeURIComponent(zh)}` },
+  { label: "구글 번역", url: (zh: string) => `https://translate.google.com/?sl=zh-CN&tl=ko&op=translate&text=${encodeURIComponent(zh)}` },
+  { label: "바이두 번역", url: (zh: string) => `https://fanyi.baidu.com/#zh/kor/${encodeURIComponent(zh)}` },
+  { label: "유다오 번역", url: (zh: string) => `https://www.youdao.com/result?word=${encodeURIComponent(zh)}&lang=ko` },
+];
 
 /** 토큰을 문장(。？！ 줄바꿈)마다 나눈다. i 는 전체에서의 자리 */
 function bySentence(tokens: ReaderToken[]): { t: ReaderToken; i: number }[][] {
@@ -111,14 +117,14 @@ export function Reader({ known }: { known: [string, string][] }) {
   // 문장마다 단어 뜻을 한국어 어순으로 늘어놓은 풀이
   const lines = useMemo(() => {
     if (!tokens || !engine || !maps) return [];
-    const look = (s: string) => ({ ko: maps.words.get(s)?.ko || engine.dict.ko.get(s), adj: maps.adj.has(s) });
-    return bySentence(tokens).map((items) => ({
-      items,
-      ko: koreanOrder(
-        items.map(({ t }) => ({ s: t.s, ko: t.ko, punct: !t.py && !/[\p{L}\p{N}]/u.test(t.s) })),
-        look,
-      ),
-    }));
+    const look = (s: string) => {
+      const ko = maps.words.get(s)?.ko || engine.dict.ko.get(s);
+      return { ko, adj: maps.adj.has(s), known: maps.words.has(s) || ([...s].length > 1 && !!ko && !ko.startsWith("(영)")) };
+    };
+    return bySentence(tokens).map((items) => {
+      const list = items.map(({ t }) => ({ s: t.s, ko: t.ko, punct: !t.py && !/[\p{L}\p{N}]/u.test(t.s) }));
+      return { items, ko: koreanOrder(list, look), unknown: unknownWords(list, look) };
+    });
   }, [tokens, engine, maps]);
 
   // 앱에 있는 예문이면 준비해 둔 한국어 문장을 보여 준다
@@ -204,7 +210,7 @@ export function Reader({ known }: { known: [string, string][] }) {
         <>
           {/* 문장마다: 중국어 → 발음 → 한국어 어순 풀이 */}
           <section className="divide-y divide-line rounded-2xl border border-line bg-card">
-            {lines.map(({ items, ko }, n) => (
+            {lines.map(({ items, ko, unknown }, n) => (
               <div key={n} className="space-y-3 p-3 sm:p-4">
                 <div className="flex flex-wrap items-end gap-x-1.5 gap-y-11 pt-10" lang="zh-CN">
                   {items.map(({ t, i }, k) => {
@@ -258,6 +264,15 @@ export function Reader({ known }: { known: [string, string][] }) {
                   <div className="rounded-xl bg-line/40 px-3 py-2">
                     <p className="text-sm text-ink-3">한국어 어순 풀이</p>
                     <p className="break-keep text-xl leading-snug font-semibold sm:text-2xl">{ko}</p>
+                    {unknown.length > 0 && (
+                      <p className="mt-1 break-keep text-sm text-ink-2">
+                        <b className="text-accent">사전에 없는 단어</b>{" "}
+                        <span className="hanzi text-lg" lang="zh-CN">
+                          {unknown.join(" · ")}
+                        </span>{" "}
+                        때문에 풀이가 틀릴 수 있어요. 아래 번역으로 확인해 보세요.
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -271,14 +286,20 @@ export function Reader({ known }: { known: [string, string][] }) {
                 {translated}
               </p>
             )}
-            <a
-              href={papago(text.trim())}
-              target="_blank"
-              rel="noreferrer"
-              className={`rounded-full border border-line px-4 py-2 hover:border-ink ${translated ? "text-sm" : "w-full text-center font-semibold"}`}
-            >
-              {translated ? "파파고로도 보기 ↗" : "문장 전체를 파파고에서 한국어로 보기 ↗"}
-            </a>
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:items-center">
+              <span className="col-span-2 break-keep text-ink-2">정확한 뜻은 번역 사이트에서 확인하세요</span>
+              {TRANSLATORS.map(({ label, url }) => (
+                <a
+                  key={label}
+                  href={url(text.trim())}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="whitespace-nowrap rounded-full bg-ink px-4 py-2 text-center font-semibold text-paper"
+                >
+                  {label} ↗
+                </a>
+              ))}
+            </div>
           </section>
 
           {/* 단어별 뜻 */}
@@ -321,7 +342,7 @@ export function Reader({ known }: { known: [string, string][] }) {
           <p className="text-xs leading-relaxed text-ink-3">
             한국어 어순 풀이는 단어 뜻을 한국어 순서로 늘어놓은 것이라 정확한 번역이 아니에요. 긴 문장이나 뜻이 여러 개인 단어는 어색하거나 틀릴 수
             있어요. 병음은 문맥으로 자동으로 고른 것이라 여러 음이 있는 글자(行·还·得 등)는 틀릴 수 있어요. 단어 뜻은 HSK 단어 목록의 뜻이고, 목록에
-            없는 단어는 글자마다 훈음을 보여 줘요. 파파고 버튼을 누르면 넣은 문장이 네이버 파파고로 전달돼요.
+            없는 단어는 글자마다 훈음을 보여 줘요. 번역 버튼을 누르면 넣은 문장이 그 사이트(파파고, 구글, 중국의 바이두·유다오)로 전달돼요.
           </p>
         </>
       )}
